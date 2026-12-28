@@ -1,6 +1,6 @@
 // 《我爱小田杯2.0》全站数据（由 sync.ps1 自动从腾讯文档同步生成）
 // 来源：https://docs.qq.com/sheet/DRVV1d3FuakpSTFBr
-// 同步时间：2026-12-28 20:04:30
+// 同步时间：2026-12-28 20:22:57
 
 window.TOURNAMENT_DATA = {
     "meta":  {
@@ -11,7 +11,7 @@ window.TOURNAMENT_DATA = {
                  "sourceUrl":  "https://docs.qq.com/sheet/DRVV1d3FuakpSTFBr",
                  "sheetName":  "积分总看板",
                  "latestDate":  "2026-12-26",
-                 "syncedAt":  "2026-12-28 20:04:30",
+                 "syncedAt":  "2026-12-28 20:22:57",
                  "prizePool":  1355,
                  "totalSponsor":  1355,
                  "totalPrize":  1355,
@@ -210,10 +210,10 @@ window.TOURNAMENT_DATA = {
                         "doubles":  4,
                         "doubleSuccessRate":  1,
                         "scoreEfficiency":  0.25,
-                        "kills":  59,
+                        "kills":  60,
                         "deaths":  61,
-                        "assists":  132,
-                        "kda":  3.1311475409836067,
+                        "assists":  124,
+                        "kda":  3.0163934426229506,
                         "dailyScores":  {
                                             "12.22":  1,
                                             "12.24":  2,
@@ -408,10 +408,10 @@ window.TOURNAMENT_DATA = {
                         "doubles":  4,
                         "doubleSuccessRate":  3,
                         "scoreEfficiency":  1,
-                        "kills":  76,
+                        "kills":  75,
                         "deaths":  26,
-                        "assists":  96,
-                        "kda":  6.615384615384615,
+                        "assists":  104,
+                        "kda":  6.884615384615385,
                         "dailyScores":  {
                                             "12.22":  3,
                                             "12.24":  2,
@@ -1283,7 +1283,7 @@ window.TOURNAMENT_DATA = {
                                                             "players":  [
                                                                             {
                                                                                 "name":  "小王",
-                                                                                "hero":  "",
+                                                                                "hero":  "天涯墨客",
                                                                                 "result":  "负",
                                                                                 "kills":  1,
                                                                                 "deaths":  10,
@@ -1295,7 +1295,7 @@ window.TOURNAMENT_DATA = {
                                                                             },
                                                                             {
                                                                                 "name":  "野见愁",
-                                                                                "hero":  "",
+                                                                                "hero":  "恐怖利刃",
                                                                                 "result":  "负",
                                                                                 "kills":  3,
                                                                                 "deaths":  2,
@@ -1307,7 +1307,7 @@ window.TOURNAMENT_DATA = {
                                                                             },
                                                                             {
                                                                                 "name":  "LD",
-                                                                                "hero":  "",
+                                                                                "hero":  "黑暗贤者",
                                                                                 "result":  "负",
                                                                                 "kills":  1,
                                                                                 "deaths":  10,
@@ -1319,7 +1319,7 @@ window.TOURNAMENT_DATA = {
                                                                             },
                                                                             {
                                                                                 "name":  "零点零",
-                                                                                "hero":  "",
+                                                                                "hero":  "莱恩",
                                                                                 "result":  "负",
                                                                                 "kills":  4,
                                                                                 "deaths":  5,
@@ -1331,7 +1331,7 @@ window.TOURNAMENT_DATA = {
                                                                             },
                                                                             {
                                                                                 "name":  "舅哥",
-                                                                                "hero":  "",
+                                                                                "hero":  "电炎绝手",
                                                                                 "result":  "负",
                                                                                 "kills":  2,
                                                                                 "deaths":  8,
@@ -1352,7 +1352,7 @@ window.TOURNAMENT_DATA = {
                                                             "players":  [
                                                                             {
                                                                                 "name":  "凯文",
-                                                                                "hero":  "",
+                                                                                "hero":  "卓尔游侠",
                                                                                 "result":  "胜",
                                                                                 "kills":  4,
                                                                                 "deaths":  1,
@@ -1364,19 +1364,7 @@ window.TOURNAMENT_DATA = {
                                                                             },
                                                                             {
                                                                                 "name":  "lvlv",
-                                                                                "hero":  "",
-                                                                                "result":  "胜",
-                                                                                "kills":  7,
-                                                                                "deaths":  2,
-                                                                                "assists":  21,
-                                                                                "rampage":  0,
-                                                                                "baseScore":  1,
-                                                                                "isDouble":  false,
-                                                                                "finalScore":  1
-                                                                            },
-                                                                            {
-                                                                                "name":  "神/番禺好",
-                                                                                "hero":  "",
+                                                                                "hero":  "帕吉",
                                                                                 "result":  "胜",
                                                                                 "kills":  8,
                                                                                 "deaths":  2,
@@ -1387,8 +1375,20 @@ window.TOURNAMENT_DATA = {
                                                                                 "finalScore":  1
                                                                             },
                                                                             {
+                                                                                "name":  "神/番禺好",
+                                                                                "hero":  "神谕者",
+                                                                                "result":  "胜",
+                                                                                "kills":  7,
+                                                                                "deaths":  2,
+                                                                                "assists":  21,
+                                                                                "rampage":  0,
+                                                                                "baseScore":  1,
+                                                                                "isDouble":  false,
+                                                                                "finalScore":  1
+                                                                            },
+                                                                            {
                                                                                 "name":  "Reap",
-                                                                                "hero":  "",
+                                                                                "hero":  "杰奇洛",
                                                                                 "result":  "胜",
                                                                                 "kills":  3,
                                                                                 "deaths":  5,
@@ -1400,7 +1400,7 @@ window.TOURNAMENT_DATA = {
                                                                             },
                                                                             {
                                                                                 "name":  "阿太",
-                                                                                "hero":  "",
+                                                                                "hero":  "虚无之灵",
                                                                                 "result":  "胜",
                                                                                 "kills":  13,
                                                                                 "deaths":  1,
@@ -1425,7 +1425,7 @@ window.TOURNAMENT_DATA = {
                                                             "players":  [
                                                                             {
                                                                                 "name":  "小田",
-                                                                                "hero":  "",
+                                                                                "hero":  "孽主",
                                                                                 "result":  "负",
                                                                                 "kills":  1,
                                                                                 "deaths":  7,
@@ -1437,7 +1437,7 @@ window.TOURNAMENT_DATA = {
                                                                             },
                                                                             {
                                                                                 "name":  "凯文",
-                                                                                "hero":  "",
+                                                                                "hero":  "电炎绝手",
                                                                                 "result":  "负",
                                                                                 "kills":  2,
                                                                                 "deaths":  5,
@@ -1449,7 +1449,7 @@ window.TOURNAMENT_DATA = {
                                                                             },
                                                                             {
                                                                                 "name":  "PP/Pengpeng",
-                                                                                "hero":  "",
+                                                                                "hero":  "巨牙海民",
                                                                                 "result":  "负",
                                                                                 "kills":  2,
                                                                                 "deaths":  12,
@@ -1461,7 +1461,7 @@ window.TOURNAMENT_DATA = {
                                                                             },
                                                                             {
                                                                                 "name":  "野见愁",
-                                                                                "hero":  "",
+                                                                                "hero":  "琼英碧灵",
                                                                                 "result":  "负",
                                                                                 "kills":  7,
                                                                                 "deaths":  3,
@@ -1473,7 +1473,7 @@ window.TOURNAMENT_DATA = {
                                                                             },
                                                                             {
                                                                                 "name":  "舅哥",
-                                                                                "hero":  "",
+                                                                                "hero":  "蝙蝠骑士",
                                                                                 "result":  "负",
                                                                                 "kills":  0,
                                                                                 "deaths":  5,
@@ -1494,7 +1494,7 @@ window.TOURNAMENT_DATA = {
                                                             "players":  [
                                                                             {
                                                                                 "name":  "lvlv",
-                                                                                "hero":  "",
+                                                                                "hero":  "狙击手",
                                                                                 "result":  "胜",
                                                                                 "kills":  9,
                                                                                 "deaths":  1,
@@ -1506,7 +1506,7 @@ window.TOURNAMENT_DATA = {
                                                                             },
                                                                             {
                                                                                 "name":  "松鼠",
-                                                                                "hero":  "",
+                                                                                "hero":  "谜团",
                                                                                 "result":  "胜",
                                                                                 "kills":  4,
                                                                                 "deaths":  2,
@@ -1518,7 +1518,7 @@ window.TOURNAMENT_DATA = {
                                                                             },
                                                                             {
                                                                                 "name":  "小王",
-                                                                                "hero":  "",
+                                                                                "hero":  "戴泽",
                                                                                 "result":  "胜",
                                                                                 "kills":  3,
                                                                                 "deaths":  2,
@@ -1530,7 +1530,7 @@ window.TOURNAMENT_DATA = {
                                                                             },
                                                                             {
                                                                                 "name":  "零点零",
-                                                                                "hero":  "",
+                                                                                "hero":  "哈斯卡",
                                                                                 "result":  "胜",
                                                                                 "kills":  10,
                                                                                 "deaths":  4,
@@ -1542,7 +1542,7 @@ window.TOURNAMENT_DATA = {
                                                                             },
                                                                             {
                                                                                 "name":  "阿太",
-                                                                                "hero":  "",
+                                                                                "hero":  "暗影恶魔",
                                                                                 "result":  "胜",
                                                                                 "kills":  6,
                                                                                 "deaths":  4,
@@ -1600,9 +1600,9 @@ window.TOURNAMENT_DATA = {
                                               "losses":  1,
                                               "doubles":  1,
                                               "doubleWins":  0,
-                                              "kills":  27,
+                                              "kills":  28,
                                               "deaths":  12,
-                                              "assists":  50,
+                                              "assists":  42,
                                               "rampages":  0
                                           },
                                           {
@@ -1680,9 +1680,9 @@ window.TOURNAMENT_DATA = {
                                               "losses":  0,
                                               "doubles":  1,
                                               "doubleWins":  1,
-                                              "kills":  22,
+                                              "kills":  21,
                                               "deaths":  6,
-                                              "assists":  33,
+                                              "assists":  41,
                                               "rampages":  0
                                           },
                                           {
