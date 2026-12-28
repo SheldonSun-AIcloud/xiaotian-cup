@@ -1,6 +1,6 @@
 // 《我爱小田杯2.0》全站数据（自动从腾讯文档同步生成）
 // 来源：https://docs.qq.com/sheet/DRVV1d3FuakpSTFBr
-// 同步时间：2026-12-28 14:30:41
+// 同步时间：2026-12-28 14:55:38
 
 window.TOURNAMENT_DATA = {
   "meta": {
@@ -10,22 +10,23 @@ window.TOURNAMENT_DATA = {
     "docId": "DRVV1d3FuakpSTFBr",
     "sourceUrl": "https://docs.qq.com/sheet/DRVV1d3FuakpSTFBr",
     "sheetName": "积分总看板",
-    "latestDate": "2026-12-25",
-    "syncedAt": "2026-12-28 14:30:41",
+    "latestDate": "2026-12-26",
+    "syncedAt": "2026-12-28 14:55:38",
     "prizePool": 1355.0,
     "totalSponsor": 1355.0,
     "totalPrize": 1355.0,
-    "totalNetScore": 35.0,
+    "totalNetScore": 38.0,
     "activeMatchDays": [
       "12.22",
       "12.24",
-      "12.25"
+      "12.25",
+      "12.26"
     ],
     "plannedMatchDays": [
       "12.22",
       "12.24",
       "12.25",
-      "Day3",
+      "12.26",
       "Day4",
       "Day5",
       "Day6",
@@ -85,7 +86,7 @@ window.TOURNAMENT_DATA = {
         "12.22": 0.0,
         "12.24": -1.0,
         "12.25": 0.0,
-        "Day3": 1.0
+        "12.26": 1.0
       },
       "activeDays": 3
     },
@@ -96,9 +97,9 @@ window.TOURNAMENT_DATA = {
       "shortName": "小田",
       "bio": "全世界最爱田曦薇的1/4/5选手",
       "winRate": 0.3333333333333333,
-      "prize": 77.42857142857143,
+      "prize": 71.3157894736842,
       "sponsor": 0.0,
-      "profit": 77.42857142857143,
+      "profit": 71.3157894736842,
       "totalScore": 2.0,
       "matchScore": 2.0,
       "win4Plus1": 0.0,
@@ -117,7 +118,8 @@ window.TOURNAMENT_DATA = {
       "dailyScores": {
         "12.22": 2.0,
         "12.24": 0.0,
-        "12.25": 0.0
+        "12.25": 0.0,
+        "12.26": 0.0
       },
       "activeDays": 4
     },
@@ -149,7 +151,8 @@ window.TOURNAMENT_DATA = {
       "dailyScores": {
         "12.22": 0.0,
         "12.24": 0.0,
-        "12.25": 0.0
+        "12.25": 0.0,
+        "12.26": 0.0
       },
       "activeDays": 0
     },
@@ -181,7 +184,8 @@ window.TOURNAMENT_DATA = {
       "dailyScores": {
         "12.22": 0.0,
         "12.24": 0.0,
-        "12.25": 0.0
+        "12.25": 0.0,
+        "12.26": 0.0
       },
       "activeDays": 2
     },
@@ -192,9 +196,9 @@ window.TOURNAMENT_DATA = {
       "shortName": "lvlv",
       "bio": "8500火系宝可梦训练师，凤凰火猫老奶奶",
       "winRate": 0.5,
-      "prize": 77.42857142857143,
+      "prize": 71.3157894736842,
       "sponsor": 1000.0,
-      "profit": -922.5714285714286,
+      "profit": -928.6842105263158,
       "totalScore": 2.0,
       "matchScore": 2.0,
       "win4Plus1": 0.0,
@@ -214,7 +218,7 @@ window.TOURNAMENT_DATA = {
         "12.22": 1.0,
         "12.24": 2.0,
         "12.25": 0.0,
-        "Day3": -1.0
+        "12.26": -1.0
       },
       "activeDays": 4
     },
@@ -246,7 +250,8 @@ window.TOURNAMENT_DATA = {
       "dailyScores": {
         "12.22": 0.0,
         "12.24": 0.0,
-        "12.25": 0.0
+        "12.25": 0.0,
+        "12.26": 0.0
       },
       "activeDays": 3
     },
@@ -257,9 +262,9 @@ window.TOURNAMENT_DATA = {
       "shortName": "啊se",
       "bio": "偷袭上冠绝的分奴3/4/5，绝活亚巴顿夜魔，龙骑已大成",
       "winRate": 0.0,
-      "prize": -38.714285714285715,
+      "prize": -35.6578947368421,
       "sponsor": 0.0,
-      "profit": -38.714285714285715,
+      "profit": -35.6578947368421,
       "totalScore": -1.0,
       "matchScore": -1.0,
       "win4Plus1": 0.0,
@@ -278,7 +283,8 @@ window.TOURNAMENT_DATA = {
       "dailyScores": {
         "12.22": -1.0,
         "12.24": 0.0,
-        "12.25": 0.0
+        "12.25": 0.0,
+        "12.26": 0.0
       },
       "activeDays": 1
     },
@@ -289,9 +295,9 @@ window.TOURNAMENT_DATA = {
       "shortName": "松鼠",
       "bio": "小田心中永远的8500男神，实际实力不清楚",
       "winRate": 1.0,
-      "prize": 271.0,
+      "prize": 249.6052631578947,
       "sponsor": 0.0,
-      "profit": 271.0,
+      "profit": 249.6052631578947,
       "totalScore": 7.0,
       "matchScore": 7.0,
       "win4Plus1": 0.0,
@@ -311,7 +317,7 @@ window.TOURNAMENT_DATA = {
         "12.22": 1.0,
         "12.24": 2.0,
         "12.25": 2.0,
-        "Day3": 2.0
+        "12.26": 2.0
       },
       "activeDays": 4
     },
@@ -343,7 +349,8 @@ window.TOURNAMENT_DATA = {
       "dailyScores": {
         "12.22": 0.0,
         "12.24": 0.0,
-        "12.25": 0.0
+        "12.25": 0.0,
+        "12.26": 0.0
       },
       "activeDays": 0
     },
@@ -354,9 +361,9 @@ window.TOURNAMENT_DATA = {
       "shortName": "小王",
       "bio": "皇太后，不要问，不要评价",
       "winRate": 0.4,
-      "prize": 77.42857142857143,
+      "prize": 71.3157894736842,
       "sponsor": 305.0,
-      "profit": -227.57142857142856,
+      "profit": -233.68421052631578,
       "totalScore": 2.0,
       "matchScore": 2.0,
       "win4Plus1": 0.0,
@@ -375,7 +382,8 @@ window.TOURNAMENT_DATA = {
       "dailyScores": {
         "12.22": 1.0,
         "12.24": 1.0,
-        "12.25": 0.0
+        "12.25": 0.0,
+        "12.26": 0.0
       },
       "activeDays": 4
     },
@@ -386,9 +394,9 @@ window.TOURNAMENT_DATA = {
       "shortName": "神/番禺好",
       "bio": "15000分，全英雄绝活",
       "winRate": 0.7142857142857143,
-      "prize": 271.0,
+      "prize": 249.6052631578947,
       "sponsor": 0.0,
-      "profit": 271.0,
+      "profit": 249.6052631578947,
       "totalScore": 7.0,
       "matchScore": 7.0,
       "win4Plus1": 0.0,
@@ -407,7 +415,8 @@ window.TOURNAMENT_DATA = {
       "dailyScores": {
         "12.22": 3.0,
         "12.24": 2.0,
-        "12.25": 2.0
+        "12.25": 2.0,
+        "12.26": 0.0
       },
       "activeDays": 4
     },
@@ -440,7 +449,7 @@ window.TOURNAMENT_DATA = {
         "12.22": -1.0,
         "12.24": 0.0,
         "12.25": 0.0,
-        "Day3": 1.0
+        "12.26": 1.0
       },
       "activeDays": 2
     },
@@ -450,31 +459,32 @@ window.TOURNAMENT_DATA = {
       "wechatName": "LD",
       "shortName": "LD",
       "bio": "分段万古，实力超凡，酬勤",
-      "winRate": 0.0,
-      "prize": 0.0,
+      "winRate": 0.6,
+      "prize": 106.97368421052632,
       "sponsor": 0.0,
-      "profit": 0.0,
-      "totalScore": 0.0,
-      "matchScore": 0.0,
+      "profit": 106.97368421052632,
+      "totalScore": 3.0,
+      "matchScore": 3.0,
       "win4Plus1": 0.0,
       "lose4Plus1": 0.0,
-      "matches": 0,
-      "wins": 0,
-      "losses": 0,
+      "matches": 5,
+      "wins": 3,
+      "losses": 2,
       "rampages": 0,
-      "doubles": 0,
-      "doubleSuccessRate": 0.0,
-      "scoreEfficiency": 0.0,
-      "kills": 0,
-      "deaths": 0,
-      "assists": 0,
-      "kda": 0.0,
+      "doubles": 2,
+      "doubleSuccessRate": 1.0,
+      "scoreEfficiency": 0.6,
+      "kills": 27,
+      "deaths": 40,
+      "assists": 55,
+      "kda": 2.05,
       "dailyScores": {
         "12.22": 0.0,
         "12.24": 0.0,
-        "12.25": 0.0
+        "12.25": 1.0,
+        "12.26": 2.0
       },
-      "activeDays": 0
+      "activeDays": 3
     },
     {
       "id": 14,
@@ -483,9 +493,9 @@ window.TOURNAMENT_DATA = {
       "shortName": "零点零",
       "bio": "冠绝水平，玩什么都恶心人",
       "winRate": 0.5714285714285714,
-      "prize": 154.85714285714286,
+      "prize": 142.6315789473684,
       "sponsor": 0.0,
-      "profit": 154.85714285714286,
+      "profit": 142.6315789473684,
       "totalScore": 4.0,
       "matchScore": 4.0,
       "win4Plus1": 0.0,
@@ -505,7 +515,7 @@ window.TOURNAMENT_DATA = {
         "12.22": 1.0,
         "12.24": 1.0,
         "12.25": 1.0,
-        "Day3": 1.0
+        "12.26": 1.0
       },
       "activeDays": 4
     },
@@ -537,7 +547,8 @@ window.TOURNAMENT_DATA = {
       "dailyScores": {
         "12.22": 0.0,
         "12.24": 0.0,
-        "12.25": 0.0
+        "12.25": 0.0,
+        "12.26": 0.0
       },
       "activeDays": 0
     },
@@ -548,9 +559,9 @@ window.TOURNAMENT_DATA = {
       "shortName": "Reap",
       "bio": "超凡5 3/4/5",
       "winRate": 0.75,
-      "prize": 154.85714285714286,
+      "prize": 142.6315789473684,
       "sponsor": 0.0,
-      "profit": 154.85714285714286,
+      "profit": 142.6315789473684,
       "totalScore": 4.0,
       "matchScore": 4.0,
       "win4Plus1": 0.0,
@@ -570,7 +581,7 @@ window.TOURNAMENT_DATA = {
         "12.22": 0.0,
         "12.24": 0.0,
         "12.25": 2.0,
-        "Day3": 2.0
+        "12.26": 2.0
       },
       "activeDays": 3
     },
@@ -581,9 +592,9 @@ window.TOURNAMENT_DATA = {
       "shortName": "语语",
       "bio": "第一届胜率（）第一！",
       "winRate": 1.0,
-      "prize": 77.42857142857143,
+      "prize": 71.3157894736842,
       "sponsor": 0.0,
-      "profit": 77.42857142857143,
+      "profit": 71.3157894736842,
       "totalScore": 2.0,
       "matchScore": 2.0,
       "win4Plus1": 0.0,
@@ -602,7 +613,8 @@ window.TOURNAMENT_DATA = {
       "dailyScores": {
         "12.22": 2.0,
         "12.24": 0.0,
-        "12.25": 0.0
+        "12.25": 0.0,
+        "12.26": 0.0
       },
       "activeDays": 1
     },
@@ -634,7 +646,8 @@ window.TOURNAMENT_DATA = {
       "dailyScores": {
         "12.22": 0.0,
         "12.24": 0.0,
-        "12.25": 0.0
+        "12.25": 0.0,
+        "12.26": 0.0
       },
       "activeDays": 0
     },
@@ -666,7 +679,8 @@ window.TOURNAMENT_DATA = {
       "dailyScores": {
         "12.22": 0.0,
         "12.24": 0.0,
-        "12.25": 0.0
+        "12.25": 0.0,
+        "12.26": 0.0
       },
       "activeDays": 0
     },
@@ -677,9 +691,9 @@ window.TOURNAMENT_DATA = {
       "shortName": "仔仔",
       "bio": "Wings领队，多的不用说了吧，3/4/5",
       "winRate": 1.0,
-      "prize": 77.42857142857143,
+      "prize": 71.3157894736842,
       "sponsor": 0.0,
-      "profit": 77.42857142857143,
+      "profit": 71.3157894736842,
       "totalScore": 2.0,
       "matchScore": 2.0,
       "win4Plus1": 0.0,
@@ -698,7 +712,8 @@ window.TOURNAMENT_DATA = {
       "dailyScores": {
         "12.22": 2.0,
         "12.24": 0.0,
-        "12.25": 0.0
+        "12.25": 0.0,
+        "12.26": 0.0
       },
       "activeDays": 1
     },
@@ -709,9 +724,9 @@ window.TOURNAMENT_DATA = {
       "shortName": "舅哥",
       "bio": "每日节奏S5第一个被淘汰的队伍中单，6000分+",
       "winRate": 0.0,
-      "prize": -38.714285714285715,
+      "prize": -35.6578947368421,
       "sponsor": 0.0,
-      "profit": -38.714285714285715,
+      "profit": -35.6578947368421,
       "totalScore": -1.0,
       "matchScore": -1.0,
       "win4Plus1": 0.0,
@@ -730,7 +745,8 @@ window.TOURNAMENT_DATA = {
       "dailyScores": {
         "12.22": -1.0,
         "12.24": 0.0,
-        "12.25": 0.0
+        "12.25": 0.0,
+        "12.26": 0.0
       },
       "activeDays": 1
     },
@@ -741,9 +757,9 @@ window.TOURNAMENT_DATA = {
       "shortName": "潘飞",
       "bio": "带妹的王",
       "winRate": 0.6666666666666666,
-      "prize": 154.85714285714286,
+      "prize": 142.6315789473684,
       "sponsor": 0.0,
-      "profit": 154.85714285714286,
+      "profit": 142.6315789473684,
       "totalScore": 4.0,
       "matchScore": 4.0,
       "win4Plus1": 0.0,
@@ -763,7 +779,7 @@ window.TOURNAMENT_DATA = {
         "12.22": 0.0,
         "12.24": 0.0,
         "12.25": 2.0,
-        "Day3": 2.0
+        "12.26": 2.0
       },
       "activeDays": 2
     },
@@ -795,7 +811,8 @@ window.TOURNAMENT_DATA = {
       "dailyScores": {
         "12.22": 0.0,
         "12.24": 0.0,
-        "12.25": 0.0
+        "12.25": 0.0,
+        "12.26": 0.0
       },
       "activeDays": 0
     },
@@ -806,9 +823,9 @@ window.TOURNAMENT_DATA = {
       "shortName": "阿太",
       "bio": "冠绝全能",
       "winRate": 0.42857142857142855,
-      "prize": 38.714285714285715,
+      "prize": 35.6578947368421,
       "sponsor": 0.0,
-      "profit": 38.714285714285715,
+      "profit": 35.6578947368421,
       "totalScore": 1.0,
       "matchScore": 1.0,
       "win4Plus1": 0.0,
@@ -828,7 +845,7 @@ window.TOURNAMENT_DATA = {
         "12.22": 1.0,
         "12.24": -1.0,
         "12.25": -1.0,
-        "Day3": 2.0
+        "12.26": 2.0
       },
       "activeDays": 4
     },
@@ -839,9 +856,9 @@ window.TOURNAMENT_DATA = {
       "shortName": "偶像",
       "bio": "冠绝，爱打3，可以补位",
       "winRate": 0.3333333333333333,
-      "prize": -38.714285714285715,
+      "prize": -35.6578947368421,
       "sponsor": 0.0,
-      "profit": -38.714285714285715,
+      "profit": -35.6578947368421,
       "totalScore": -1.0,
       "matchScore": -1.0,
       "win4Plus1": 0.0,
@@ -860,7 +877,8 @@ window.TOURNAMENT_DATA = {
       "dailyScores": {
         "12.22": 0.0,
         "12.24": -1.0,
-        "12.25": 0.0
+        "12.25": 0.0,
+        "12.26": 0.0
       },
       "activeDays": 2
     },
@@ -871,9 +889,9 @@ window.TOURNAMENT_DATA = {
       "shortName": "橘红",
       "bio": "",
       "winRate": 0.5,
-      "prize": 38.714285714285715,
+      "prize": 35.6578947368421,
       "sponsor": 0.0,
-      "profit": 38.714285714285715,
+      "profit": 35.6578947368421,
       "totalScore": 1.0,
       "matchScore": 1.0,
       "win4Plus1": 0.0,
@@ -893,7 +911,7 @@ window.TOURNAMENT_DATA = {
         "12.22": 0.0,
         "12.24": 0.0,
         "12.25": 0.0,
-        "Day3": 1.0
+        "12.26": 1.0
       },
       "activeDays": 1
     }
@@ -1144,7 +1162,7 @@ window.TOURNAMENT_DATA = {
                 "finalScore": 2.0
               },
               {
-                "name": "吕达",
+                "name": "LD",
                 "result": "胜",
                 "kills": 10,
                 "deaths": 10,
@@ -1276,7 +1294,7 @@ window.TOURNAMENT_DATA = {
                 "finalScore": -1.0
               },
               {
-                "name": "吕达",
+                "name": "LD",
                 "result": "负",
                 "kills": 1,
                 "deaths": 10,
@@ -1651,6 +1669,22 @@ window.TOURNAMENT_DATA = {
           "kills": 10,
           "deaths": 5,
           "assists": 6,
+          "rampages": 0
+        },
+        {
+          "name": "LD",
+          "totalScore": 0.0,
+          "matchScore": 0.0,
+          "win4": 0.0,
+          "lose4": 0.0,
+          "matches": 2,
+          "wins": 1,
+          "losses": 1,
+          "doubles": 1,
+          "doubleWins": 0,
+          "kills": 11,
+          "deaths": 20,
+          "assists": 28,
           "rampages": 0
         },
         {
@@ -2154,7 +2188,7 @@ window.TOURNAMENT_DATA = {
                 "finalScore": 1.0
               },
               {
-                "name": "吕达",
+                "name": "LD",
                 "result": "胜",
                 "kills": 9,
                 "deaths": 4,
@@ -2436,6 +2470,22 @@ window.TOURNAMENT_DATA = {
           "rampages": 0
         },
         {
+          "name": "LD",
+          "totalScore": 1.0,
+          "matchScore": 1.0,
+          "win4": 0.0,
+          "lose4": 0.0,
+          "matches": 1,
+          "wins": 1,
+          "losses": 0,
+          "doubles": 0,
+          "doubleWins": 0,
+          "kills": 9,
+          "deaths": 4,
+          "assists": 16,
+          "rampages": 0
+        },
+        {
           "name": "零点零",
           "totalScore": 1.0,
           "matchScore": 1.0,
@@ -2555,7 +2605,7 @@ window.TOURNAMENT_DATA = {
                 "finalScore": 0.0
               },
               {
-                "name": "吕达",
+                "name": "LD",
                 "result": "负",
                 "kills": 1,
                 "deaths": 6,
@@ -2729,7 +2779,7 @@ window.TOURNAMENT_DATA = {
             "assists": 67,
             "players": [
               {
-                "name": "吕达",
+                "name": "LD",
                 "result": "胜",
                 "kills": 6,
                 "deaths": 10,
@@ -2914,6 +2964,22 @@ window.TOURNAMENT_DATA = {
           "kills": 15,
           "deaths": 5,
           "assists": 8,
+          "rampages": 0
+        },
+        {
+          "name": "LD",
+          "totalScore": 2.0,
+          "matchScore": 2.0,
+          "win4": 0.0,
+          "lose4": 0.0,
+          "matches": 2,
+          "wins": 1,
+          "losses": 1,
+          "doubles": 1,
+          "doubleWins": 1,
+          "kills": 7,
+          "deaths": 16,
+          "assists": 11,
           "rampages": 0
         },
         {
