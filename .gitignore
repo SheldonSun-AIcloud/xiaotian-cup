@@ -1,0 +1,5 @@
+deploy-bundle.zip
+pending_match_*.json
+*.tmp
+.DS_Store
+Thumbs.db
