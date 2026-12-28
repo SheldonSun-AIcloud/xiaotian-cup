@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0e14" />
-  <meta name="description" content="《我爱小田杯2.0》赛事积分总看板、5v5比赛明细、25位运动员介绍与小田评语、罗技GPW4及奖金池奖品一览、赛事规则。" />
+  <meta name="description" content="《我爱小田杯2.0》赛事积分总看板、5v5比赛明细、英雄胜率与出场分析、运动员介绍与小田评语、罗技GPW4及奖金池奖品一览、赛事规则。" />
   <meta property="og:title" content="《我爱小田杯2.0》积分总看板 & 赛事信息站" />
-  <meta property="og:description" content="实时查看积分排行、奖金池分配、单场5v5战报、运动员评语与赛事规则" />
+  <meta property="og:description" content="实时查看积分排行、奖金池分配、单场5v5战报、英雄分析、运动员评语与赛事规则" />
   <meta property="og:image" content="assets/logo.jpg" />
   <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -57,6 +57,12 @@
         <span class="nav-label">比赛明细</span>
         <span class="nav-label-short">明细</span>
         <span class="nav-count num" id="navCountMatches">3</span>
+      </a>
+      <a class="nav-tab" href="#heroes" data-page="heroes">
+        <span class="nav-ico">🦸</span>
+        <span class="nav-label">英雄分析</span>
+        <span class="nav-label-short">英雄</span>
+        <span class="nav-count num" id="navCountHeroes">0</span>
       </a>
       <a class="nav-tab" href="#players" data-page="players">
         <span class="nav-ico">🧑‍💻</span>
@@ -168,6 +174,61 @@
       <div id="matchSummaryContainer" style="display:none;"></div>
     </section>
 
+    <!-- ==================== PAGE 2.5: 英雄分析 ==================== -->
+    <section class="page-view" id="page-heroes" data-page-view="heroes">
+      <div class="kpi-grid" id="heroKpiGrid"></div>
+
+      <section class="spotlight-section">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">🔥 英雄荣誉与绝活榜单</h2>
+            <span class="panel-sub" id="heroCoverageNote">基于已录入英雄的比赛统计</span>
+          </div>
+          <div class="honors-grid" id="heroSpotlightGrid"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">🎯 选手英雄海深度 Top 6</h2>
+            <span class="panel-sub">按使用不同英雄数排序（点击查看详情）</span>
+          </div>
+          <div class="hero-pool-leaders" id="heroPoolLeadersGrid"></div>
+        </div>
+      </section>
+
+      <section class="table-panel">
+        <div class="table-toolbar">
+          <div class="toolbar-left">
+            <h3 class="panel-title" style="margin:0;">🦸 英雄胜率与登场统计表</h3>
+            <select id="heroPlayerFilter" class="select-input" aria-label="按选手筛选英雄">
+              <option value="all">全部选手</option>
+            </select>
+          </div>
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="heroSearchInput" placeholder="搜索英雄名或使用者..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="filter-pills" id="heroFilterPills"></div>
+
+        <div class="table-wrap">
+          <table class="board-table" id="heroTable">
+            <thead id="heroTableHead"></thead>
+            <tbody id="heroTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-top:14px;">
+        <div class="panel-header">
+          <h2 class="panel-title">🧑‍💻 选手英雄池一览</h2>
+          <span class="panel-sub">展示每位已录入英雄选手的常用英雄与战绩（点击卡片查看选手详情）</span>
+        </div>
+        <div class="hero-pool-grid" id="playerHeroPoolGrid"></div>
+      </section>
+    </section>
+
     <!-- ==================== PAGE 3: 运动员介绍 ==================== -->
     <section class="page-view" id="page-players" data-page-view="players">
       <div class="page-toolbar-card">
@@ -240,7 +301,7 @@
 
     <footer class="footer-note">
       数据来源：<a href="https://docs.qq.com/sheet/DRVV1d3FuakpSTFBr" target="_blank" rel="noopener noreferrer">《我爱小田杯2.0》信息大全指北</a> ·
-      包含「积分总看板」「比赛明细」「运动员介绍」「奖品一览」「赛事规则」全量内容 · 双击 <code>一键同步数据.bat</code> 即可自动拉取最新数据
+      包含「积分总看板」「比赛明细」「英雄分析」「运动员介绍」「奖品一览」「赛事规则」全量内容 · 双击 <code>一键同步数据.bat</code> 即可自动拉取最新数据
     </footer>
   </div>
 

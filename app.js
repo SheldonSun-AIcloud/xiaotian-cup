@@ -3,7 +3,77 @@
 
   const STORAGE_KEY = "xiaotian_cup_2_tournament_v2";
   const THEME_KEY = "xiaotian_cup_2_theme_v1";
-  const VALID_PAGES = ["scoreboard", "matches", "players", "prizes", "rules"];
+  const VALID_PAGES = ["scoreboard", "matches", "heroes", "players", "prizes", "rules"];
+
+  // Valve official Dota 2 hero portrait CDN slug map (126+ heroes + common aliases)
+  const HERO_CDN_BASE = "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/";
+  const HERO_SLUG_MAP = {
+    "敌法师": "antimage", "斧王": "axe", "祸乱之源": "bane", "血魔": "bloodseeker",
+    "水晶室女": "crystal_maiden", "冰女": "crystal_maiden", "卓尔游侠": "drow_ranger", "小黑": "drow_ranger",
+    "撼地者": "earthshaker", "牛头": "earthshaker", "主宰": "juggernaut", "剑圣": "juggernaut",
+    "米拉娜": "mirana", "白虎": "mirana", "变体精灵": "morphling", "水人": "morphling",
+    "影魔": "nevermore", "幻影长矛手": "phantom_lancer", "猴子": "phantom_lancer",
+    "帕克": "puck", "帕吉": "pudge", "屠夫": "pudge", "剃刀": "razor", "电魂": "razor",
+    "沙王": "sand_king", "风暴之灵": "storm_spirit", "蓝猫": "storm_spirit",
+    "斯温": "sven", "流浪剑客": "sven", "小小": "tiny", "复仇之魂": "vengefulspirit",
+    "风行者": "windrunner", "宙斯": "zuus", "昆卡": "kunkka", "船长": "kunkka",
+    "莉娜": "lina", "火女": "lina", "莱恩": "lion", "暗影萨满": "shadow_shaman", "小Y": "shadow_shaman",
+    "斯拉达": "slardar", "大鱼人": "slardar", "潮汐猎人": "tidehunter", "巫医": "witch_doctor",
+    "巫妖": "lich", "力丸": "riki", "隐刺": "riki", "谜团": "enigma", "修补匠": "tinker",
+    "狙击手": "sniper", "火枪": "sniper", "瘟疫法师": "necrolyte", "死灵法师": "necrolyte",
+    "术士": "warlock", "兽王": "beastmaster", "痛苦女王": "queenofpain", "剧毒术士": "venomancer",
+    "虚空假面": "faceless_void", "冥魂大帝": "skeleton_king", "骷髅王": "skeleton_king",
+    "死亡先知": "death_prophet", "幻影刺客": "phantom_assassin", "帕格纳": "pugna", "骨法": "pugna",
+    "圣堂刺客": "templar_assassin", "冥界亚龙": "viper", "毒龙": "viper", "露娜": "luna",
+    "龙骑士": "dragon_knight", "戴泽": "dazzle", "发条技师": "rattletrap", "拉席克": "leshrac", "老鹿": "leshrac",
+    "先知": "furion", "噬魂鬼": "life_stealer", "小狗": "life_stealer", "黑暗贤者": "dark_seer",
+    "克林克兹": "clinkz", "骨弓": "clinkz", "全能骑士": "omniknight", "魅惑魔女": "enchantress", "小鹿": "enchantress",
+    "哈斯卡": "huskar", "暗夜魔王": "night_stalker", "夜魔": "night_stalker", "育母蜘蛛": "broodmother",
+    "赏金猎人": "bounty_hunter", "编织者": "weaver", "蚂蚁": "weaver", "杰奇洛": "jakiro", "双头龙": "jakiro",
+    "蝙蝠骑士": "batrider", "陈": "chen", "幽鬼": "spectre", "远古冰魄": "ancient_apparition", "冰魂": "ancient_apparition",
+    "末日使者": "doom_bringer", "末日": "doom_bringer", "熊战士": "ursa", "拍拍熊": "ursa",
+    "裂魂人": "spirit_breaker", "白牛": "spirit_breaker", "矮人直升机": "gyrocopter", "飞机": "gyrocopter",
+    "炼金术士": "alchemist", "祈求者": "invoker", "卡尔": "invoker", "沉默术士": "silencer",
+    "殁境神蚀者": "obsidian_destroyer", "黑鸟": "obsidian_destroyer", "狼人": "lycan",
+    "酒仙": "brewmaster", "熊猫酒仙": "brewmaster", "暗影恶魔": "shadow_demon", "毒狗": "shadow_demon",
+    "德鲁伊": "lone_druid", "熊德": "lone_druid", "混沌骑士": "chaos_knight", "米波": "meepo",
+    "树精卫士": "treant", "大树": "treant", "食人魔魔法师": "ogre_magi", "蓝胖": "ogre_magi",
+    "不朽尸王": "undying", "拉比克": "rubick", "干扰者": "disruptor", "萨尔": "disruptor",
+    "司夜刺客": "nyx_assassin", "小强": "nyx_assassin", "娜迦海妖": "naga_siren",
+    "光之守卫": "keeper_of_the_light", "光法": "keeper_of_the_light", "艾欧": "wisp", "小精灵": "wisp",
+    "维萨吉": "visage", "斯拉克": "slark", "小鱼人": "slark", "美杜莎": "medusa",
+    "巨魔战将": "troll_warlord", "半人马战行者": "centaur", "人马": "centaur", "马格纳斯": "magnataur", "猛犸": "magnataur",
+    "伐木机": "shredder", "钢背兽": "bristleback", "巨牙海民": "tusk", "天怒法师": "skywrath_mage",
+    "亚巴顿": "abaddon", "上古巨神": "elder_titan", "大牛": "elder_titan", "军团指挥官": "legion_commander",
+    "工程师": "techies", "炸弹人": "techies", "灰烬之灵": "ember_spirit", "火猫": "ember_spirit",
+    "大地之灵": "earth_spirit", "土猫": "earth_spirit", "孽主": "abyssal_underlord", "大屁股": "abyssal_underlord",
+    "恐怖利刃": "terrorblade", "凤凰": "phoenix", "神谕者": "oracle", "寒冬飞龙": "winter_wyvern", "冰龙": "winter_wyvern",
+    "天穹守望者": "arc_warden", "电狗": "arc_warden", "齐天大圣": "monkey_king", "大圣": "monkey_king",
+    "邪影芳灵": "dark_willow", "小仙女": "dark_willow", "石鳞剑士": "pangolier", "滚滚": "pangolier",
+    "天涯墨客": "grimstroke", "森海飞霞": "hoodwink", "松鼠": "hoodwink", "虚无之灵": "void_spirit", "紫猫": "void_spirit",
+    "电炎绝手": "snapfire", "老奶奶": "snapfire", "玛尔斯": "mars", "百戏大王": "ringmaster",
+    "破晓辰星": "dawnbreaker", "大锤": "dawnbreaker", "玛西": "marci", "兽": "primal_beast",
+    "琼英碧灵": "muerta", "奶绿": "muerta", "凯": "kez"
+  };
+
+  function getHeroIconUrl(heroName) {
+    const clean = String(heroName || "").trim();
+    const slug = HERO_SLUG_MAP[clean];
+    return slug ? HERO_CDN_BASE + slug + ".png" : "";
+  }
+
+  function heroIconHtml(heroName, small) {
+    const clean = String(heroName || "").trim();
+    if (!clean) return "";
+    const url = getHeroIconUrl(clean);
+    const cls = small ? "hero-icon-sm" : "hero-icon";
+    const fbCls = small ? "hero-icon-fallback sm" : "hero-icon-fallback";
+    const shortTxt = esc(clean.slice(0, 2));
+    if (url) {
+      return `<img class="${cls}" src="${esc(url)}" alt="${esc(clean)}" title="${esc(clean)}" loading="lazy" onerror="this.outerHTML='<span class=\\'${fbCls}\\'>${shortTxt}</span>'" />`;
+    }
+    return `<span class="${fbCls}" title="${esc(clean)}">${shortTxt}</span>`;
+  }
 
   function deepClone(obj) {
     return JSON.parse(JSON.stringify(obj));
@@ -44,6 +114,12 @@
     // Page 2: Matches
     selectedMatchDayIdx: 0,
     matchSubTab: "games", // games | summary
+    // Page 2.5: Heroes
+    heroFilter: "all", // all | popular | perfect | cold
+    heroPlayer: "all",
+    heroSearch: "",
+    heroSortKey: "picks",
+    heroSortDir: "desc",
     // Page 3: Roster
     rosterFilter: "all", // all | active | inactive | sponsors
     rosterSort: "id",    // id | rank | kda | matches
@@ -174,6 +250,151 @@
     };
   }
 
+  function computeHeroAnalytics() {
+    const matchDays = state.data.matchDays || [];
+    const heroMap = new Map();
+    const playerMap = new Map();
+    const duoMap = new Map();
+    let totalRecordedPicks = 0;
+    let totalGamesWithHeroes = 0;
+    let totalGamesAll = 0;
+
+    matchDays.forEach((day) => {
+      (day.matches || []).forEach((m) => {
+        totalGamesAll++;
+        const allP = [...((m.teamA && m.teamA.players) || []), ...((m.teamB && m.teamB.players) || [])];
+        let gameHasHero = false;
+        allP.forEach((mp) => {
+          const hName = String(mp.hero || "").trim();
+          if (!hName) return;
+          gameHasHero = true;
+          totalRecordedPicks++;
+          const isWin = mp.result === "胜";
+          const k = Number(mp.kills) || 0;
+          const d = Number(mp.deaths) || 0;
+          const a = Number(mp.assists) || 0;
+          const sc = Number(mp.finalScore) || 0;
+          const ramp = Number(mp.rampage) || 0;
+          const dbl = mp.isDouble ? 1 : 0;
+
+          if (!heroMap.has(hName)) {
+            heroMap.set(hName, {
+              name: hName,
+              picks: 0, wins: 0, losses: 0,
+              kills: 0, deaths: 0, assists: 0,
+              totalScore: 0, rampages: 0, doubles: 0, doubleWins: 0,
+              playerSub: new Map()
+            });
+          }
+          const h = heroMap.get(hName);
+          h.picks++;
+          if (isWin) h.wins++; else h.losses++;
+          h.kills += k; h.deaths += d; h.assists += a;
+          h.totalScore += sc; h.rampages += ramp;
+          h.doubles += dbl; if (dbl && isWin) h.doubleWins++;
+
+          if (!h.playerSub.has(mp.name)) {
+            h.playerSub.set(mp.name, { name: mp.name, picks: 0, wins: 0, losses: 0, kills: 0, deaths: 0, assists: 0 });
+          }
+          const ps = h.playerSub.get(mp.name);
+          ps.picks++; if (isWin) ps.wins++; else ps.losses++;
+          ps.kills += k; ps.deaths += d; ps.assists += a;
+
+          if (!playerMap.has(mp.name)) {
+            playerMap.set(mp.name, { name: mp.name, totalPicks: 0, wins: 0, losses: 0, heroSub: new Map() });
+          }
+          const pm = playerMap.get(mp.name);
+          pm.totalPicks++; if (isWin) pm.wins++; else pm.losses++;
+          if (!pm.heroSub.has(hName)) {
+            pm.heroSub.set(hName, { name: hName, picks: 0, wins: 0, losses: 0, kills: 0, deaths: 0, assists: 0 });
+          }
+          const ph = pm.heroSub.get(hName);
+          ph.picks++; if (isWin) ph.wins++; else ph.losses++;
+          ph.kills += k; ph.deaths += d; ph.assists += a;
+
+          const duoKey = mp.name + "||" + hName;
+          if (!duoMap.has(duoKey)) {
+            duoMap.set(duoKey, { playerName: mp.name, heroName: hName, picks: 0, wins: 0, losses: 0, kills: 0, deaths: 0, assists: 0 });
+          }
+          const duo = duoMap.get(duoKey);
+          duo.picks++; if (isWin) duo.wins++; else duo.losses++;
+          duo.kills += k; duo.deaths += d; duo.assists += a;
+        });
+        if (gameHasHero) totalGamesWithHeroes++;
+      });
+    });
+
+    const heroes = Array.from(heroMap.values()).map((h) => {
+      const winRate = h.picks > 0 ? h.wins / h.picks : 0;
+      const kda = h.deaths > 0 ? (h.kills + h.assists) / h.deaths : h.kills + h.assists;
+      const playersList = Array.from(h.playerSub.values())
+        .map((ps) => ({
+          name: ps.name,
+          picks: ps.picks,
+          wins: ps.wins,
+          losses: ps.losses,
+          kda: ps.deaths > 0 ? (ps.kills + ps.assists) / ps.deaths : ps.kills + ps.assists
+        }))
+        .sort((a, b) => b.picks - a.picks || b.wins - a.wins || b.kda - a.kda);
+      return {
+        name: h.name,
+        picks: h.picks,
+        wins: h.wins,
+        losses: h.losses,
+        winRate,
+        kills: h.kills,
+        deaths: h.deaths,
+        assists: h.assists,
+        avgKills: h.kills / Math.max(1, h.picks),
+        avgDeaths: h.deaths / Math.max(1, h.picks),
+        avgAssists: h.assists / Math.max(1, h.picks),
+        kda,
+        avgScore: h.totalScore / Math.max(1, h.picks),
+        rampages: h.rampages,
+        doubles: h.doubles,
+        doubleWins: h.doubleWins,
+        players: playersList
+      };
+    });
+    heroes.sort((a, b) => b.picks - a.picks || b.winRate - a.winRate || b.kda - a.kda);
+
+    const byPlayer = new Map();
+    playerMap.forEach((pm, pName) => {
+      const list = Array.from(pm.heroSub.values())
+        .map((ph) => ({
+          name: ph.name,
+          picks: ph.picks,
+          wins: ph.wins,
+          losses: ph.losses,
+          winRate: ph.picks > 0 ? ph.wins / ph.picks : 0,
+          kda: ph.deaths > 0 ? (ph.kills + ph.assists) / ph.deaths : ph.kills + ph.assists
+        }))
+        .sort((a, b) => b.picks - a.picks || b.wins - a.wins || b.kda - a.kda);
+      byPlayer.set(pName, {
+        name: pName,
+        totalPicks: pm.totalPicks,
+        wins: pm.wins,
+        losses: pm.losses,
+        winRate: pm.totalPicks > 0 ? pm.wins / pm.totalPicks : 0,
+        uniqueHeroes: list.length,
+        heroes: list
+      });
+    });
+
+    const duos = Array.from(duoMap.values()).map((d) => ({
+      playerName: d.playerName,
+      heroName: d.heroName,
+      picks: d.picks,
+      wins: d.wins,
+      losses: d.losses,
+      winRate: d.picks > 0 ? d.wins / d.picks : 0,
+      kda: d.deaths > 0 ? (d.kills + d.assists) / d.deaths : d.kills + d.assists
+    }));
+    duos.sort((a, b) => b.picks - a.picks || b.winRate - a.winRate || b.kda - a.kda);
+
+    return { totalRecordedPicks, totalGamesWithHeroes, totalGamesAll, heroes, byPlayer, duos };
+  }
+
   function renderScorePill(val) {
     const n = Number(val) || 0;
     const cls = n > 0 ? "score-pos" : n < 0 ? "score-neg" : "score-zero";
@@ -181,12 +402,13 @@
   }
 
   // ==================== HEADER & NAV ====================
-  function renderHeaderAndNav(players, summary) {
+  function renderHeaderAndNav(players, summary, heroStats) {
     const meta = state.data.meta || {};
     const matchDays = state.data.matchDays || [];
     const totalGames = matchDays.reduce((s, d) => s + ((d.matches && d.matches.length) || 0), 0);
     const prizes = state.data.prizes || [];
     const ruleSecs = (state.data.rules && state.data.rules.sections) || [];
+    const heroCount = heroStats ? heroStats.heroes.length : 0;
 
     document.getElementById("eventTitle").textContent = meta.title || "我爱小田杯 2.0";
     document.getElementById("metaDate").textContent = meta.latestDate || "2026-12-22";
@@ -198,13 +420,15 @@
 
     document.getElementById("navCountScoreboard").textContent = players.length;
     document.getElementById("navCountMatches").textContent = totalGames;
+    const navHeroes = document.getElementById("navCountHeroes");
+    if (navHeroes) navHeroes.textContent = heroCount;
     document.getElementById("navCountPlayers").textContent = players.length;
     document.getElementById("navCountPrizes").textContent = prizes.length;
     document.getElementById("navCountRules").textContent = ruleSecs.length;
 
     document.getElementById("modalSyncedAt").textContent = meta.syncedAt || "未知";
     document.getElementById("modalSyncStats").textContent =
-      `${players.length} 选手 · ${matchDays.length} 赛日 (${totalGames} 场) · ${prizes.length} 奖品 · ${ruleSecs.length} 规则章`;
+      `${players.length} 选手 · ${matchDays.length} 赛日 (${totalGames} 场) · ${heroCount} 英雄 · ${prizes.length} 奖品 · ${ruleSecs.length} 规则章`;
   }
 
   function switchPage(pageName, updateHash) {
@@ -920,12 +1144,16 @@
                   badges.push(mp.result === "胜" ? `<span class="tag-double-win">2× 成功</span>` : `<span class="tag-double-loss">2× 翻车</span>`);
                 }
                 if (mp.rampage > 0) badges.push(`<span class="tag-rampage">暴走×${mp.rampage}</span>`);
+                const heroClean = String(mp.hero || "").trim();
                 return `
                 <tr ${pObj ? `data-player-id="${pObj.id}"` : ""}>
                   <td>
                     <div class="player-cell" style="gap:8px;">
                       ${avatarHtml(pObj || { name: mp.name }, "avatar-xs")}
-                      <span style="font-weight:700;">${esc(mp.name)}</span>
+                      <div class="match-player-stack">
+                        <span style="font-weight:700;">${esc(mp.name)}</span>
+                        ${heroClean ? `<span class="match-hero-line">${heroIconHtml(heroClean, true)}<span>${esc(heroClean)}</span></span>` : ""}
+                      </div>
                     </div>
                   </td>
                   <td class="num">${mp.kills} / ${mp.deaths} / ${mp.assists}</td>
@@ -1040,8 +1268,355 @@
       </div>`;
   }
 
+  // ==================== PAGE 2.5: 英雄分析 ====================
+  function renderHeroesPage(players, heroStats) {
+    const kpiEl = document.getElementById("heroKpiGrid");
+    const spotEl = document.getElementById("heroSpotlightGrid");
+    const leadersEl = document.getElementById("heroPoolLeadersGrid");
+    const filterPillsEl = document.getElementById("heroFilterPills");
+    const playerSelectEl = document.getElementById("heroPlayerFilter");
+    const theadEl = document.getElementById("heroTableHead");
+    const tbodyEl = document.getElementById("heroTableBody");
+    const poolGridEl = document.getElementById("playerHeroPoolGrid");
+    const covNoteEl = document.getElementById("heroCoverageNote");
+    if (!kpiEl) return;
+
+    const lookup = buildPlayerLookup(players);
+    const heroesAll = heroStats.heroes || [];
+
+    if (covNoteEl) {
+      covNoteEl.textContent = heroStats.totalGamesWithHeroes < heroStats.totalGamesAll
+        ? `已录入英雄 ${heroStats.totalGamesWithHeroes} / ${heroStats.totalGamesAll} 场 · 共 ${heroStats.totalRecordedPicks} 人次`
+        : `全量覆盖 ${heroStats.totalGamesWithHeroes} 场 · 共 ${heroStats.totalRecordedPicks} 人次`;
+    }
+
+    if (!heroesAll.length) {
+      kpiEl.innerHTML = `<div class="kpi-card" style="grid-column:1/-1;"><div class="kpi-label"><span>英雄分析</span></div><div class="kpi-value">暂无英雄记录</div><div class="kpi-sub">在腾讯文档比赛明细 M 列录入英雄名并同步后自动展示</div></div>`;
+      spotEl.innerHTML = "";
+      leadersEl.innerHTML = "";
+      filterPillsEl.innerHTML = "";
+      theadEl.innerHTML = "";
+      tbodyEl.innerHTML = "";
+      poolGridEl.innerHTML = "";
+      return;
+    }
+
+    const mostPicked = heroesAll[0];
+    const popularPool = heroesAll.filter((h) => h.picks >= 2);
+    const winRateKing = (popularPool.length ? popularPool : heroesAll)
+      .slice()
+      .sort((a, b) => b.winRate - a.winRate || b.picks - a.picks || b.kda - a.kda)[0];
+    const kdaKing = heroesAll.slice().sort((a, b) => b.kda - a.kda || b.picks - a.picks)[0];
+    const killKing = heroesAll.slice().sort((a, b) => b.avgKills - a.avgKills || b.picks - a.picks)[0];
+    const assistKing = heroesAll.slice().sort((a, b) => b.avgAssists - a.avgAssists || b.picks - a.picks)[0];
+    const coldHero = (popularPool.length ? popularPool : heroesAll)
+      .slice()
+      .sort((a, b) => a.winRate - b.winRate || b.picks - a.picks || a.kda - b.kda)[0];
+    const topDuo = heroStats.duos[0];
+
+    kpiEl.innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label"><span>登场英雄总数</span><span>${heroStats.totalGamesWithHeroes} 场 / ${heroStats.totalRecordedPicks} 人次</span></div>
+        <div class="kpi-value num kpi-accent-info">${heroesAll.length} 位英雄</div>
+        <div class="kpi-sub">平均每场登场 ${fmtNum(heroesAll.length / Math.max(1, heroStats.totalGamesWithHeroes), 1)} 位不重复英雄</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>最热门英雄</span><span>登场率 ${fmtPct(mostPicked.picks / Math.max(1, heroStats.totalGamesWithHeroes))}</span></div>
+        <div class="kpi-value" style="display:flex; align-items:center; gap:8px;">${heroIconHtml(mostPicked.name, false)}<span>${esc(mostPicked.name)}</span></div>
+        <div class="kpi-sub">出场 ${mostPicked.picks} 次 · ${mostPicked.wins}胜${mostPicked.losses}负（${fmtPct(mostPicked.winRate)}）· KDA ${fmtNum(mostPicked.kda, 2)}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>胜率之王（${popularPool.length ? "≥2场" : "全英雄"}）</span><span>${winRateKing.wins}W-${winRateKing.losses}L</span></div>
+        <div class="kpi-value kpi-accent-pos" style="display:flex; align-items:center; gap:8px;">${heroIconHtml(winRateKing.name, false)}<span>${esc(winRateKing.name)} · ${fmtPct(winRateKing.winRate)}</span></div>
+        <div class="kpi-sub">场均 ${fmtNum(winRateKing.avgKills, 1)}/${fmtNum(winRateKing.avgDeaths, 1)}/${fmtNum(winRateKing.avgAssists, 1)} · KDA ${fmtNum(winRateKing.kda, 2)}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>最高 KDA 英雄</span><span>出场 ${kdaKing.picks} 次</span></div>
+        <div class="kpi-value kpi-accent-amber" style="display:flex; align-items:center; gap:8px;">${heroIconHtml(kdaKing.name, false)}<span>${esc(kdaKing.name)} (${fmtNum(kdaKing.kda, 2)})</span></div>
+        <div class="kpi-sub">战绩 ${kdaKing.wins}胜${kdaKing.losses}负 · 场均 ${fmtNum(kdaKing.avgKills, 1)}/${fmtNum(kdaKing.avgDeaths, 1)}/${fmtNum(kdaKing.avgAssists, 1)}</div>
+      </div>`;
+
+    const spotCards = [
+      {
+        title: "🔥 最热门 Pick",
+        hero: mostPicked.name,
+        val: `${mostPicked.picks} 场`,
+        sub: `${mostPicked.wins}W-${mostPicked.losses}L · ${fmtPct(mostPicked.winRate)}`
+      },
+      {
+        title: "🏆 上分密码",
+        hero: winRateKing.name,
+        val: fmtPct(winRateKing.winRate),
+        sub: `${winRateKing.wins}胜${winRateKing.losses}负 · KDA ${fmtNum(winRateKing.kda, 2)}`
+      },
+      {
+        title: "⚔️ 场均击杀王",
+        hero: killKing.name,
+        val: `${fmtNum(killKing.avgKills, 1)} 杀`,
+        sub: `场均 ${fmtNum(killKing.avgKills, 1)}/${fmtNum(killKing.avgDeaths, 1)}/${fmtNum(killKing.avgAssists, 1)}`
+      },
+      {
+        title: "🤝 场均助攻王",
+        hero: assistKing.name,
+        val: `${fmtNum(assistKing.avgAssists, 1)} 助`,
+        sub: `KDA ${fmtNum(assistKing.kda, 2)} · ${assistKing.wins}W-${assistKing.losses}L`
+      },
+      topDuo
+        ? {
+            title: "💎 绝活王组合",
+            hero: topDuo.heroName,
+            val: `${topDuo.playerName}`,
+            sub: `${topDuo.picks}场 ${topDuo.wins}W-${topDuo.losses}L · KDA ${fmtNum(topDuo.kda, 2)}`,
+            playerId: lookup.byName.get(topDuo.playerName) ? lookup.byName.get(topDuo.playerName).id : null
+          }
+        : null,
+      coldHero
+        ? {
+            title: "🧊 慎选预警",
+            hero: coldHero.name,
+            val: fmtPct(coldHero.winRate),
+            sub: `${coldHero.picks}场 ${coldHero.wins}W-${coldHero.losses}L · KDA ${fmtNum(coldHero.kda, 2)}`
+          }
+        : null
+    ].filter(Boolean);
+
+    spotEl.innerHTML = spotCards
+      .map(
+        (c) => `
+      <div class="honor-item" ${c.playerId ? `data-player-id="${c.playerId}"` : 'style="cursor:default;"'}>
+        ${heroIconHtml(c.hero, false)}
+        <div class="honor-body">
+          <div class="honor-title">${esc(c.title)}</div>
+          <div class="honor-player">${esc(c.hero)}</div>
+          <div style="font-size:11px; color:var(--text-muted);">${esc(c.sub)}</div>
+        </div>
+        <div class="honor-val num">${esc(c.val)}</div>
+      </div>`
+      )
+      .join("");
+
+    // 选手英雄海深度 Top 6
+    const playerPools = Array.from(heroStats.byPlayer.values()).sort(
+      (a, b) => b.uniqueHeroes - a.uniqueHeroes || b.totalPicks - a.totalPicks || b.winRate - a.winRate
+    );
+
+    leadersEl.innerHTML = playerPools
+      .slice(0, 6)
+      .map((pp, idx) => {
+        const pObj = lookup.byName.get(pp.name);
+        return `
+        <div class="hero-pool-leader-row" ${pObj ? `data-player-id="${pObj.id}"` : ""}>
+          <div class="player-cell" style="gap:8px;">
+            <span class="rank-badge num ${idx === 0 ? "top-1" : idx === 1 ? "top-2" : idx === 2 ? "top-3" : ""}">${idx + 1}</span>
+            ${avatarHtml(pObj || { name: pp.name }, "avatar-xs")}
+            <div>
+              <div style="font-weight:700; font-size:13px;">${esc(pp.name)}</div>
+              <div style="font-size:11px; color:var(--text-muted);" class="num">${pp.uniqueHeroes} 英雄 / ${pp.totalPicks} 场 · ${pp.wins}W-${pp.losses}L</div>
+            </div>
+          </div>
+          <div class="hero-pool-icons">
+            ${pp.heroes.slice(0, 5).map((hh) => heroIconHtml(hh.name, true)).join("")}
+            ${pp.heroes.length > 5 ? `<span class="val-muted num" style="font-size:11px;">+${pp.heroes.length - 5}</span>` : ""}
+          </div>
+        </div>`;
+      })
+      .join("");
+
+    // 选手下拉筛选项（保持当前选中值）
+    const activePlayerNames = playerPools.map((pp) => pp.name);
+    if (state.heroPlayer !== "all" && !activePlayerNames.includes(state.heroPlayer)) {
+      state.heroPlayer = "all";
+    }
+    playerSelectEl.innerHTML =
+      `<option value="all">全部选手 (${activePlayerNames.length} 人)</option>` +
+      activePlayerNames
+        .map((n) => {
+          const pp = heroStats.byPlayer.get(n);
+          return `<option value="${esc(n)}" ${state.heroPlayer === n ? "selected" : ""}>${esc(n)} (${pp.uniqueHeroes} 英雄 / ${pp.totalPicks} 场)</option>`;
+        })
+        .join("");
+
+    // 根据选中的选手动态构建待展示的英雄行
+    let workingHeroes = heroesAll;
+    if (state.heroPlayer !== "all") {
+      const pp = heroStats.byPlayer.get(state.heroPlayer);
+      if (pp) {
+        workingHeroes = pp.heroes.map((ph) => {
+          const globalH = heroesAll.find((x) => x.name === ph.name);
+          return {
+            name: ph.name,
+            picks: ph.picks,
+            wins: ph.wins,
+            losses: ph.losses,
+            winRate: ph.winRate,
+            avgKills: (globalH && ph.picks === globalH.picks) ? globalH.avgKills : 0,
+            avgDeaths: (globalH && ph.picks === globalH.picks) ? globalH.avgDeaths : 0,
+            avgAssists: (globalH && ph.picks === globalH.picks) ? globalH.avgAssists : 0,
+            kda: ph.kda,
+            avgScore: globalH ? globalH.avgScore : 0,
+            players: [{ name: state.heroPlayer, picks: ph.picks, wins: ph.wins, losses: ph.losses, kda: ph.kda }],
+            _playerOnly: true
+          };
+        });
+        // 精确计算该选手该英雄的场均 K/D/A
+        workingHeroes.forEach((wh) => {
+          let tk = 0, td = 0, ta = 0, ts = 0, cnt = 0;
+          (state.data.matchDays || []).forEach((day) => {
+            (day.matches || []).forEach((m) => {
+              [...(m.teamA.players || []), ...(m.teamB.players || [])].forEach((mp) => {
+                if (mp.name === state.heroPlayer && String(mp.hero || "").trim() === wh.name) {
+                  tk += Number(mp.kills) || 0;
+                  td += Number(mp.deaths) || 0;
+                  ta += Number(mp.assists) || 0;
+                  ts += Number(mp.finalScore) || 0;
+                  cnt++;
+                }
+              });
+            });
+          });
+          if (cnt > 0) {
+            wh.avgKills = tk / cnt;
+            wh.avgDeaths = td / cnt;
+            wh.avgAssists = ta / cnt;
+            wh.avgScore = ts / cnt;
+          }
+        });
+      }
+    }
+
+    const cntPopular = workingHeroes.filter((h) => h.picks >= 2).length;
+    const cntPerfect = workingHeroes.filter((h) => h.winRate >= 0.999).length;
+    const cntCold = workingHeroes.filter((h) => h.winRate < 0.5).length;
+
+    const pillDefs = [
+      { key: "all", label: `全部英雄 (${workingHeroes.length})` },
+      { key: "popular", label: `热门 ≥2场 (${cntPopular})` },
+      { key: "perfect", label: `100% 胜率 (${cntPerfect})` },
+      { key: "cold", label: `胜率 <50% (${cntCold})` }
+    ];
+
+    filterPillsEl.innerHTML = pillDefs
+      .map((f) => `<button class="pill ${state.heroFilter === f.key ? "active" : ""}" data-hero-filter="${f.key}" type="button">${esc(f.label)}</button>`)
+      .join("");
+
+    let filtered = workingHeroes.slice();
+    if (state.heroFilter === "popular") filtered = filtered.filter((h) => h.picks >= 2);
+    else if (state.heroFilter === "perfect") filtered = filtered.filter((h) => h.winRate >= 0.999);
+    else if (state.heroFilter === "cold") filtered = filtered.filter((h) => h.winRate < 0.5);
+
+    const q = state.heroSearch.trim().toLowerCase();
+    if (q) {
+      filtered = filtered.filter(
+        (h) =>
+          h.name.toLowerCase().includes(q) ||
+          h.players.some((pl) => pl.name.toLowerCase().includes(q))
+      );
+    }
+
+    const dir = state.heroSortDir === "asc" ? 1 : -1;
+    filtered.sort((a, b) => {
+      const k = state.heroSortKey;
+      if (k === "name") return a.name.localeCompare(b.name, "zh-CN") * dir;
+      const diff = (Number(a[k]) || 0) - (Number(b[k]) || 0);
+      if (Math.abs(diff) > 1e-9) return diff * dir;
+      return b.picks - a.picks || b.winRate - a.winRate || b.kda - a.kda;
+    });
+
+    function heroTh(key, label, align) {
+      const active = state.heroSortKey === key;
+      const arrow = active ? (state.heroSortDir === "asc" ? "▲" : "▼") : "⇅";
+      return `<th class="sortable ${active ? "sort-active" : ""} ${align || ""}" data-hero-sort="${key}">${esc(label)}<span class="sort-arrow">${arrow}</span></th>`;
+    }
+
+    theadEl.innerHTML = `<tr>
+      ${heroTh("name", "英雄", "align-left")}
+      ${heroTh("picks", "出场次数", "align-center")}
+      ${heroTh("winRate", "胜率 (胜-负)", "align-center")}
+      ${heroTh("kda", "场均 KDA", "")}
+      ${heroTh("avgKills", "场均 K / D / A", "align-center")}
+      ${heroTh("avgScore", "场均得分", "align-center")}
+      <th class="align-left">使用选手（点击看详情）</th>
+    </tr>`;
+
+    if (!filtered.length) {
+      tbodyEl.innerHTML = `<tr><td colspan="7" class="align-center" style="padding:32px; color:var(--text-muted);">未找到符合条件的英雄记录</td></tr>`;
+    } else {
+      tbodyEl.innerHTML = filtered
+        .map((h) => {
+          const wrPct = (h.winRate * 100).toFixed(0);
+          const wrColor = h.winRate >= 0.65 ? "var(--pos)" : h.winRate >= 0.45 ? "var(--brand-amber)" : "var(--neg)";
+          const kdaCls = h.kda >= 6 ? "kda-god" : h.kda >= 3 ? "kda-good" : "kda-mid";
+          const playerTagsHtml = h.players
+            .map((pl) => {
+              const pObj = lookup.byName.get(pl.name);
+              const wlCls = pl.wins > pl.losses ? "val-pos" : pl.wins < pl.losses ? "val-neg" : "val-muted";
+              return `<span class="hero-player-tag" ${pObj ? `data-player-id="${pObj.id}"` : ""}>
+                <span>${esc(pl.name)}</span>
+                <span class="tag-wl num ${wlCls}">${pl.wins}W-${pl.losses}L</span>
+              </span>`;
+            })
+            .join("");
+
+          return `
+          <tr style="cursor:default;">
+            <td class="align-left">
+              <div class="hero-cell">
+                ${heroIconHtml(h.name, false)}
+                <strong style="font-size:13.5px;">${esc(h.name)}</strong>
+              </div>
+            </td>
+            <td class="align-center num"><strong>${h.picks}</strong> <span class="val-muted" style="font-size:11px;">(${fmtPct(h.picks / Math.max(1, heroStats.totalGamesWithHeroes))})</span></td>
+            <td class="align-center">
+              <div class="winrate-cell" style="justify-content:center;">
+                <span class="num" style="min-width:44px; font-weight:700; color:${wrColor};">${fmtPct(h.winRate)}</span>
+                <div class="winrate-bar"><div class="winrate-fill" style="width:${wrPct}%; background:${wrColor};"></div></div>
+                <span class="num val-muted" style="font-size:11px;">${h.wins}W-${h.losses}L</span>
+              </div>
+            </td>
+            <td class="num"><span class="kda-badge ${kdaCls}">${fmtNum(h.kda, 2)}</span></td>
+            <td class="align-center num">${fmtNum(h.avgKills, 1)} / ${fmtNum(h.avgDeaths, 1)} / ${fmtNum(h.avgAssists, 1)}</td>
+            <td class="align-center">${renderScorePill(h.avgScore)}</td>
+            <td class="align-left"><div class="hero-player-tags">${playerTagsHtml}</div></td>
+          </tr>`;
+        })
+        .join("");
+    }
+
+    // 底部：全员英雄池一览
+    poolGridEl.innerHTML = playerPools
+      .map((pp) => {
+        const pObj = lookup.byName.get(pp.name);
+        return `
+        <article class="hero-pool-card" ${pObj ? `data-player-id="${pObj.id}"` : ""}>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <div class="player-cell" style="gap:8px;">
+              ${avatarHtml(pObj || { name: pp.name }, "avatar-sm")}
+              <div>
+                <div style="font-weight:800; font-size:14px;">${esc(pp.name)}</div>
+                <div style="font-size:11px; color:var(--text-muted);" class="num">${pp.uniqueHeroes} 英雄 · ${pp.wins}W-${pp.losses}L (${fmtPct(pp.winRate)})</div>
+              </div>
+            </div>
+            ${pObj ? renderScorePill(pObj.totalScore) : ""}
+          </div>
+          <div class="hero-pool-chips">
+            ${pp.heroes
+              .map((hh) => {
+                const wlCls = hh.wins > hh.losses ? "val-pos" : hh.wins < hh.losses ? "val-neg" : "val-muted";
+                return `<span class="hero-pool-chip" title="${esc(hh.name)} · KDA ${fmtNum(hh.kda, 2)}">
+                  ${heroIconHtml(hh.name, true)}
+                  <span>${esc(hh.name)}</span>
+                  <span class="chip-meta num ${wlCls}">${hh.picks > 1 ? `${hh.picks}场 ` : ""}${hh.wins}W-${hh.losses}L</span>
+                </span>`;
+              })
+              .join("")}
+          </div>
+        </article>`;
+      })
+      .join("");
+  }
+
   // ==================== PAGE 3: 运动员介绍 ====================
-  function renderRosterPage(players, summary) {
+  function renderRosterPage(players, summary, heroStats) {
     const filterDefs = [
       { key: "all", label: `全部运动员 (${players.length})` },
       { key: "active", label: `已出战 (${summary.activeCount})` },
@@ -1083,6 +1658,21 @@
     grid.innerHTML = list
       .map((p) => {
         const rankCls = p.rank === 1 ? "top-1" : p.rank === 2 ? "top-2" : p.rank === 3 ? "top-3" : "";
+        const pPool = heroStats && heroStats.byPlayer ? heroStats.byPlayer.get(p.shortName) : null;
+        const topHeroesHtml = pPool && pPool.heroes.length
+          ? `<div class="roster-heroes-row">
+              ${pPool.heroes
+                .slice(0, 3)
+                .map(
+                  (hh) => `<span class="hero-badge-inline" title="${esc(hh.name)} · ${hh.wins}W-${hh.losses}L">
+                    ${heroIconHtml(hh.name, true)}
+                    <span>${esc(hh.name)}</span>
+                    <span class="num ${hh.wins > hh.losses ? "val-pos" : hh.wins < hh.losses ? "val-neg" : "val-muted"}" style="font-size:10.5px;">${hh.wins}W-${hh.losses}L</span>
+                  </span>`
+                )
+                .join("")}
+            </div>`
+          : "";
         return `
         <article class="roster-card" data-player-id="${p.id}">
           <div class="roster-head">
@@ -1101,6 +1691,8 @@
             <span class="roster-bio-tag">💬 小田的评价</span>
             ${esc(p.bio || "暂无评语")}
           </div>
+
+          ${topHeroesHtml}
 
           <div class="roster-stats-bar num">
             <div>总分<strong class="${p.totalScore > 0 ? "val-pos" : p.totalScore < 0 ? "val-neg" : ""}">${fmtSigned(p.totalScore)}</strong></div>
@@ -1325,6 +1917,7 @@
             matchLabel: m.label,
             teamName: inA ? m.teamA.name : m.teamB.name,
             scoreStr: `${m.teamA.kills}:${m.teamB.kills}`,
+            hero: String(found.hero || "").trim(),
             result: found.result,
             kills: found.kills,
             deaths: found.deaths,
@@ -1358,8 +1951,27 @@
       </div>`;
 
     const history = getPlayerMatchHistory(p.shortName);
+    const heroStats = computeHeroAnalytics();
+    const pHeroPool = heroStats.byPlayer.get(p.shortName);
     const bioBlock = p.bio
       ? `<div class="roster-bio-box" style="margin-bottom:14px;"><span class="roster-bio-tag">💬 小田的评价</span>${esc(p.bio)}</div>`
+      : "";
+
+    const poolStripHtml = pHeroPool && pHeroPool.heroes.length
+      ? `<div style="margin-bottom:14px; background:var(--bg-surface-2); border:1px solid var(--border); border-radius:12px; padding:10px 14px;">
+          <div style="font-size:12px; font-weight:700; margin-bottom:8px; color:var(--text-secondary);">🦸 英雄池记录（共使用 ${pHeroPool.uniqueHeroes} 位不同英雄 · ${pHeroPool.totalPicks} 场）</div>
+          <div class="hero-pool-chips">
+            ${pHeroPool.heroes
+              .map(
+                (hh) => `<span class="hero-pool-chip">
+                  ${heroIconHtml(hh.name, true)}
+                  <span>${esc(hh.name)}</span>
+                  <span class="chip-meta num ${hh.wins > hh.losses ? "val-pos" : hh.wins < hh.losses ? "val-neg" : "val-muted"}">${hh.wins}W-${hh.losses}L · KDA ${fmtNum(hh.kda, 1)}</span>
+                </span>`
+              )
+              .join("")}
+          </div>
+        </div>`
       : "";
 
     const historyHtml = history.length
@@ -1370,6 +1982,7 @@
           <thead>
             <tr>
               <th>赛日 / 场次</th>
+              <th>英雄</th>
               <th>胜负</th>
               <th>K / D / A</th>
               <th>机制</th>
@@ -1382,6 +1995,7 @@
                 (h) => `
               <tr style="cursor:default;">
                 <td>${esc(h.dateLabel)} · ${esc(h.matchLabel)} <span class="val-muted">(${esc(h.teamName)})</span></td>
+                <td>${h.hero ? `<span class="hero-cell" style="gap:5px;">${heroIconHtml(h.hero, true)}<span>${esc(h.hero)}</span></span>` : '<span class="val-muted">-</span>'}</td>
                 <td><span class="team-result-badge ${h.result === "胜" ? "win" : "loss"}">${esc(h.result)}</span></td>
                 <td class="num">${h.kills} / ${h.deaths} / ${h.assists}</td>
                 <td>${h.isDouble ? (h.result === "胜" ? '<span class="tag-double-win">双倍✓</span>' : '<span class="tag-double-loss">双倍✗</span>') : '<span class="val-muted">-</span>'}</td>
@@ -1396,6 +2010,7 @@
 
     document.getElementById("playerModalBody").innerHTML = `
       ${bioBlock}
+      ${poolStripHtml}
       <div class="detail-grid">
         <div class="detail-stat">
           <div class="detail-stat-label">累计总分</div>
@@ -1457,7 +2072,8 @@
   function renderAll() {
     const players = computeEnrichedPlayers();
     const summary = computeSummary(players);
-    renderHeaderAndNav(players, summary);
+    const heroStats = computeHeroAnalytics();
+    renderHeaderAndNav(players, summary, heroStats);
     renderScoreboardKPI(players, summary);
     renderSpotlight(players);
     renderScoreChart(players);
@@ -1465,7 +2081,8 @@
     renderFilterPills(players, summary);
     renderTable(players, summary);
     renderMatchesPage(players);
-    renderRosterPage(players, summary);
+    renderHeroesPage(players, heroStats);
+    renderRosterPage(players, summary, heroStats);
     renderPrizesPage(players, summary);
     renderRulesPage();
     switchPage(state.page, false);
@@ -1550,25 +2167,68 @@
       renderMatchesPage(computeEnrichedPlayers());
     });
 
+    // Heroes page filters / search / sort
+    const heroFilterPillsEl = document.getElementById("heroFilterPills");
+    if (heroFilterPillsEl) {
+      heroFilterPillsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-hero-filter]");
+        if (!btn) return;
+        state.heroFilter = btn.dataset.heroFilter;
+        renderHeroesPage(computeEnrichedPlayers(), computeHeroAnalytics());
+      });
+    }
+
+    const heroPlayerFilterEl = document.getElementById("heroPlayerFilter");
+    if (heroPlayerFilterEl) {
+      heroPlayerFilterEl.addEventListener("change", (e) => {
+        state.heroPlayer = e.target.value;
+        renderHeroesPage(computeEnrichedPlayers(), computeHeroAnalytics());
+      });
+    }
+
+    const heroSearchInputEl = document.getElementById("heroSearchInput");
+    if (heroSearchInputEl) {
+      heroSearchInputEl.addEventListener("input", (e) => {
+        state.heroSearch = e.target.value;
+        renderHeroesPage(computeEnrichedPlayers(), computeHeroAnalytics());
+      });
+    }
+
+    const heroTableHeadEl = document.getElementById("heroTableHead");
+    if (heroTableHeadEl) {
+      heroTableHeadEl.addEventListener("click", (e) => {
+        const thEl = e.target.closest("th[data-hero-sort]");
+        if (!thEl) return;
+        const key = thEl.dataset.heroSort;
+        if (state.heroSortKey === key) {
+          state.heroSortDir = state.heroSortDir === "asc" ? "desc" : "asc";
+        } else {
+          state.heroSortKey = key;
+          state.heroSortDir = key === "name" ? "asc" : "desc";
+        }
+        renderHeroesPage(computeEnrichedPlayers(), computeHeroAnalytics());
+      });
+    }
+
     // Roster filters / sort / search
     document.getElementById("rosterFilterPills").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-roster-filter]");
       if (!btn) return;
       state.rosterFilter = btn.dataset.rosterFilter;
       const players = computeEnrichedPlayers();
-      renderRosterPage(players, computeSummary(players));
+      renderRosterPage(players, computeSummary(players), computeHeroAnalytics());
     });
 
     document.getElementById("rosterSortSelect").addEventListener("change", (e) => {
       state.rosterSort = e.target.value;
       const players = computeEnrichedPlayers();
-      renderRosterPage(players, computeSummary(players));
+      renderRosterPage(players, computeSummary(players), computeHeroAnalytics());
     });
 
     document.getElementById("rosterSearchInput").addEventListener("input", (e) => {
       state.rosterSearch = e.target.value;
       const players = computeEnrichedPlayers();
-      renderRosterPage(players, computeSummary(players));
+      renderRosterPage(players, computeSummary(players), computeHeroAnalytics());
     });
 
     // Rules jump pills

@@ -475,6 +475,7 @@ def main():
                         res.append(
                             {
                                 "name": pn,
+                                "hero": str(get_cell(ms["cells"], pr, 12, "")).strip(),
                                 "result": str(get_cell(ms["cells"], pr, 2, "")).strip(),
                                 "kills": int(round(float(get_cell(ms["cells"], pr, 5, 0) or 0))),
                                 "deaths": int(round(float(get_cell(ms["cells"], pr, 6, 0) or 0))),
