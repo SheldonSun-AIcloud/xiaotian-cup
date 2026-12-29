@@ -452,7 +452,7 @@
   }
 
   // ==================== PAGE 1: 积分总看板 ====================
-  function renderScoreboardKPI(players, summary) {
+  function renderScoreboardKPI(players, summary, heroStats) {
     const sponsorsText = summary.sponsorPlayers
       .slice()
       .sort((a, b) => b.sponsor - a.sponsor)
@@ -462,6 +462,7 @@
     const active = players.filter((p) => p.matches > 0);
     const bestKda = active.slice().sort((a, b) => b.kda - a.kda)[0];
 
+    const hotHeroes = heroStats ? heroStats.heroes : [];
     const kpis = [
       {
         label: "总奖金池 / 赞助总额",
@@ -479,7 +480,7 @@
       },
       {
         label: "出战活跃度",
-        badge: `${fmtPct(summary.activeCount / Math.max(1, players.length))} 参赛`,
+        badge: `${fmtPct(summary.activeCount / Math.max(1, players.length))} 参赛 · ${hotHeroes.length} 英雄`,
         value: `${summary.activeCount} / ${players.length}`,
         valueClass: "kpi-accent-info",
         sub: `累计 ${summary.totalMatchesSlots} 人次 · ${summary.totalKills} 击杀 · 双倍 ${summary.totalDoubles} 次（成 ${summary.doubleWins}）`
@@ -863,7 +864,137 @@
     return `<td class="${cls} num">${fmtMoney(val)}</td>`;
   }
 
-  function renderTable(allPlayers, summary) {
+  function renderHomeHeroSummary(players, heroStats) {
+    const secEl = document.getElementById("homeHeroSection");
+    if (!secEl) return;
+    const heroesAll = (heroStats && heroStats.heroes) || [];
+    if (!heroesAll.length) {
+      secEl.style.display = "none";
+      return;
+    }
+    secEl.style.display = "";
+
+    const lookup = buildPlayerLookup(players);
+    const popularPool = heroesAll.filter((h) => h.picks >= 2);
+    const topPick = heroesAll[0];
+    const winKing = (popularPool.length ? popularPool : heroesAll)
+      .slice()
+      .sort((a, b) => b.winRate - a.winRate || b.picks - a.picks || b.kda - a.kda)[0];
+    const kdaKing = heroesAll.slice().sort((a, b) => b.kda - a.kda || b.picks - a.picks)[0];
+
+    const subEl = document.getElementById("homeHeroSub");
+    if (subEl) {
+      subEl.textContent = `已覆盖 ${heroStats.totalGamesWithHeroes}/${heroStats.totalGamesAll} 场 · ${heroesAll.length} 位英雄`;
+    }
+
+    document.getElementById("homeHeroSummaryPills").innerHTML = `
+      <div class="home-hero-stat-pill">
+        <span class="hsp-label">登场英雄</span>
+        <strong class="num kpi-accent-info">${heroesAll.length} 位</strong>
+      </div>
+      <div class="home-hero-stat-pill" data-jump-hero="${esc(topPick.name)}" style="cursor:pointer;">
+        <span class="hsp-label">最热门</span>
+        <strong>${esc(topPick.name)} <span class="num val-amber">${topPick.picks}场</span></strong>
+      </div>
+      <div class="home-hero-stat-pill" data-jump-hero="${esc(winKing.name)}" style="cursor:pointer;">
+        <span class="hsp-label">胜率王(≥2场)</span>
+        <strong>${esc(winKing.name)} <span class="num val-pos">${fmtPct(winKing.winRate)}</span></strong>
+      </div>
+      <div class="home-hero-stat-pill" data-jump-hero="${esc(kdaKing.name)}" style="cursor:pointer;">
+        <span class="hsp-label">KDA 王</span>
+        <strong>${esc(kdaKing.name)} <span class="num val-amber">${fmtNum(kdaKing.kda, 1)}</span></strong>
+      </div>`;
+
+    // Top 6 popular heroes cards
+    const top6 = heroesAll.slice(0, 6);
+    document.getElementById("homeTopHeroesGrid").innerHTML = top6
+      .map((h) => {
+        const wrPct = (h.winRate * 100).toFixed(0);
+        const wrColor = h.winRate >= 0.65 ? "var(--pos)" : h.winRate >= 0.45 ? "var(--brand-amber)" : "var(--neg)";
+        return `
+        <div class="home-hero-card" data-jump-hero="${esc(h.name)}" title="点击前往英雄分析查看 ${esc(h.name)} 详情">
+          <div class="home-hero-card-top">
+            ${heroIconHtml(h.name, false)}
+            <div style="min-width:0; flex:1;">
+              <div class="home-hero-name">${esc(h.name)}</div>
+              <div class="home-hero-meta num">${h.picks} 场 · ${h.wins}W-${h.losses}L · KDA ${fmtNum(h.kda, 1)}</div>
+            </div>
+            <span class="num" style="font-weight:800; font-size:13px; color:${wrColor};">${fmtPct(h.winRate)}</span>
+          </div>
+          <div class="winrate-track" style="width:100%; height:5px; margin-top:6px;">
+            <div class="winrate-fill" style="width:${wrPct}%; background:${wrColor};"></div>
+          </div>
+        </div>`;
+      })
+      .join("");
+
+    // Win rate red list (best) & cold list (worst) among picks >= 2
+    const pool = popularPool.length >= 3 ? popularPool : heroesAll;
+    const redList = pool
+      .slice()
+      .sort((a, b) => b.winRate - a.winRate || b.picks - a.picks || b.kda - a.kda)
+      .slice(0, 3);
+    const coldList = pool
+      .slice()
+      .sort((a, b) => a.winRate - b.winRate || b.picks - a.picks || a.kda - b.kda)
+      .slice(0, 3);
+
+    function renderMiniHeroRows(list, accentCls) {
+      return list
+        .map(
+          (h) => `
+        <div class="home-hero-mini-row" data-jump-hero="${esc(h.name)}">
+          <div class="hero-cell" style="gap:6px; min-width:0;">
+            ${heroIconHtml(h.name, true)}
+            <span style="font-weight:700; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(h.name)}</span>
+          </div>
+          <div class="num" style="display:flex; align-items:center; gap:6px; flex-shrink:0; font-size:12px;">
+            <span class="val-muted">${h.wins}W-${h.losses}L</span>
+            <strong class="${accentCls}">${fmtPct(h.winRate)}</strong>
+          </div>
+        </div>`
+        )
+        .join("");
+    }
+
+    document.getElementById("homeHeroWinRateSplit").innerHTML = `
+      <div class="home-hero-col">
+        <div class="home-hero-mini-title val-pos">🔴 胜率红榜 Top 3</div>
+        ${renderMiniHeroRows(redList, "val-pos")}
+      </div>
+      <div class="home-hero-col">
+        <div class="home-hero-mini-title val-neg">🧊 慎选黑榜 Top 3</div>
+        ${renderMiniHeroRows(coldList, "val-neg")}
+      </div>`;
+
+    // Player hero pool depth Top 3
+    const poolTop3 = Array.from(heroStats.byPlayer.values())
+      .sort((a, b) => b.uniqueHeroes - a.uniqueHeroes || b.totalPicks - a.totalPicks || b.winRate - a.winRate)
+      .slice(0, 3);
+
+    document.getElementById("homeHeroPoolTop3").innerHTML = poolTop3
+      .map((pp, idx) => {
+        const pObj = lookup.byName.get(pp.name);
+        return `
+        <div class="home-hero-pool-item" ${pObj ? `data-player-id="${pObj.id}"` : ""}>
+          <div class="player-cell" style="gap:7px; min-width:0;">
+            <span class="rank-badge num ${idx === 0 ? "top-1" : idx === 1 ? "top-2" : "top-3"}">${idx + 1}</span>
+            ${avatarHtml(pObj || { name: pp.name }, "avatar-xs")}
+            <div style="min-width:0;">
+              <div style="font-weight:700; font-size:12.5px;">${esc(pp.name)}</div>
+              <div class="num" style="font-size:11px; color:var(--text-muted);">${pp.uniqueHeroes} 英雄 / ${pp.totalPicks} 场</div>
+            </div>
+          </div>
+          <div class="hero-pool-icons">
+            ${pp.heroes.slice(0, 4).map((hh) => heroIconHtml(hh.name, true)).join("")}
+            ${pp.heroes.length > 4 ? `<span class="val-muted num" style="font-size:10.5px;">+${pp.heroes.length - 4}</span>` : ""}
+          </div>
+        </div>`;
+      })
+      .join("");
+  }
+
+  function renderTable(allPlayers, summary, heroStats) {
     const list = applyFilterAndSort(allPlayers);
     const thead = document.getElementById("tableHead");
     const tbody = document.getElementById("tableBody");
@@ -874,6 +1005,7 @@
     const activeDays = (state.data.meta && state.data.meta.activeMatchDays) || ["12.22"];
     const latestDay = activeDays[activeDays.length - 1] || "12.22";
 
+    const hStats = heroStats || computeHeroAnalytics();
     if (state.view === "overview") {
       thead.innerHTML = `
       <tr>
@@ -889,16 +1021,24 @@
         ${th("得分效率", "scoreEfficiency")}
         ${th("击杀/死亡/助攻", "kills", "align-center")}
         ${th("KDA", "kda")}
+        <th class="align-left">常用英雄</th>
         ${th(latestDay + " 分日", "day:" + latestDay, "align-center")}
       </tr>`;
 
       tbody.innerHTML = !list.length
-        ? `<tr><td colspan="13" class="align-center" style="padding:36px; color:var(--text-muted);">未找到匹配的选手</td></tr>`
+        ? `<tr><td colspan="14" class="align-center" style="padding:36px; color:var(--text-muted);">未找到匹配的选手</td></tr>`
         : list
             .map((p) => {
               const dayScore = (p.dailyScores && p.dailyScores[latestDay]) || 0;
               const dblText = p.doubles > 0 ? `${p.doubles}次 (${fmtPct(p.doubleSuccessRate)})` : "-";
               const kdaSplit = p.matches > 0 ? `${p.kills} / ${p.deaths} / ${p.assists}` : "-";
+              const pPool = hStats && hStats.byPlayer ? hStats.byPlayer.get(p.shortName) : null;
+              const heroesCellHtml = pPool && pPool.heroes.length
+                ? `<div class="table-heroes-cell" title="${esc(pPool.heroes.map((hh) => `${hh.name}(${hh.wins}W-${hh.losses}L)`).join("、"))}">
+                    ${pPool.heroes.slice(0, 3).map((hh) => heroIconHtml(hh.name, true)).join("")}
+                    ${pPool.heroes.length > 3 ? `<span class="val-muted num" style="font-size:11px;">+${pPool.heroes.length - 3}</span>` : ""}
+                  </div>`
+                : `<span class="val-muted">-</span>`;
               return `
               <tr class="${p.matches === 0 ? "inactive-row" : ""}" data-player-id="${p.id}">
                 ${renderRankCell(p)}
@@ -913,6 +1053,7 @@
                 <td class="num ${p.scoreEfficiency > 0 ? "val-pos" : p.scoreEfficiency < 0 ? "val-neg" : "val-muted"}">${p.matches > 0 ? fmtNum(p.scoreEfficiency, 2) : "-"}</td>
                 <td class="align-center num ${p.matches === 0 ? "val-muted" : ""}">${kdaSplit}</td>
                 ${renderKdaCell(p)}
+                <td class="align-left">${heroesCellHtml}</td>
                 <td class="align-center">${renderScorePill(dayScore)}</td>
               </tr>`;
             })
@@ -932,6 +1073,7 @@
         <td class="val-muted">-</td>
         <td class="align-center num">${summary.totalKills} 杀</td>
         <td class="val-muted">-</td>
+        <td class="align-left num val-muted">${hStats.heroes.length} 英雄</td>
         <td class="align-center num">${fmtSigned(summary.totalNetScore)}</td>
       </tr>`;
     } else if (state.view === "full") {
@@ -2074,12 +2216,13 @@
     const summary = computeSummary(players);
     const heroStats = computeHeroAnalytics();
     renderHeaderAndNav(players, summary, heroStats);
-    renderScoreboardKPI(players, summary);
+    renderScoreboardKPI(players, summary, heroStats);
     renderSpotlight(players);
+    renderHomeHeroSummary(players, heroStats);
     renderScoreChart(players);
     renderKdaChart(players);
     renderFilterPills(players, summary);
-    renderTable(players, summary);
+    renderTable(players, summary, heroStats);
     renderMatchesPage(players);
     renderHeroesPage(players, heroStats);
     renderRosterPage(players, summary, heroStats);
@@ -2166,6 +2309,38 @@
       document.querySelectorAll("[data-match-sub]").forEach((b) => b.classList.toggle("active", b === btn));
       renderMatchesPage(computeEnrichedPlayers());
     });
+
+    // Homepage hero summary interactions (jump to #heroes with optional hero search)
+    const btnGoHeroes = document.getElementById("btnGoHeroesPage");
+    if (btnGoHeroes) {
+      btnGoHeroes.addEventListener("click", () => {
+        state.heroFilter = "all";
+        state.heroPlayer = "all";
+        state.heroSearch = "";
+        const hsInput = document.getElementById("heroSearchInput");
+        if (hsInput) hsInput.value = "";
+        renderHeroesPage(computeEnrichedPlayers(), computeHeroAnalytics());
+        switchPage("heroes", true);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    const homeHeroSec = document.getElementById("homeHeroSection");
+    if (homeHeroSec) {
+      homeHeroSec.addEventListener("click", (e) => {
+        const jumpEl = e.target.closest("[data-jump-hero]");
+        if (!jumpEl) return;
+        const hName = jumpEl.dataset.jumpHero || "";
+        state.heroFilter = "all";
+        state.heroPlayer = "all";
+        state.heroSearch = hName;
+        const hsInput = document.getElementById("heroSearchInput");
+        if (hsInput) hsInput.value = hName;
+        renderHeroesPage(computeEnrichedPlayers(), computeHeroAnalytics());
+        switchPage("heroes", true);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
 
     // Heroes page filters / search / sort
     const heroFilterPillsEl = document.getElementById("heroFilterPills");
