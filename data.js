@@ -1,6 +1,6 @@
 // 《我爱小田杯2.0》全站数据（自动从腾讯文档同步生成）
 // 来源：https://docs.qq.com/sheet/DRVV1d3FuakpSTFBr
-// 同步时间：2026-12-30 00:08:15
+// 同步时间：2026-12-30 00:23:19
 
 window.TOURNAMENT_DATA = {
   "meta": {
@@ -11,7 +11,7 @@ window.TOURNAMENT_DATA = {
     "sourceUrl": "https://docs.qq.com/sheet/DRVV1d3FuakpSTFBr",
     "sheetName": "积分总看板",
     "latestDate": "2026-12-29",
-    "syncedAt": "2026-12-30 00:08:15",
+    "syncedAt": "2026-12-30 00:23:19",
     "prizePool": 1355.0,
     "totalSponsor": 1355.0,
     "totalPrize": 1355.0,
@@ -1379,7 +1379,7 @@ window.TOURNAMENT_DATA = {
             "players": [
               {
                 "name": "凯文",
-                "hero": "破晓星辰",
+                "hero": "破晓辰星",
                 "result": "胜",
                 "kills": 4,
                 "deaths": 1,
