@@ -1,0 +1,1053 @@
+{
+  "leagueId": 20770,
+  "matchesByKey": {
+    "12.29#1": {
+      "matchId": 9177732154,
+      "startTime": "2026-12-29 20:35",
+      "duration": "61:19",
+      "picksBans": [
+        {
+          "isPick": false,
+          "heroId": 57,
+          "hero": "全能骑士",
+          "team": "radiant",
+          "order": 0
+        },
+        {
+          "isPick": false,
+          "heroId": 70,
+          "hero": "熊战士",
+          "team": "dire",
+          "order": 1
+        },
+        {
+          "isPick": false,
+          "heroId": 68,
+          "hero": "远古冰魄",
+          "team": "radiant",
+          "order": 2
+        },
+        {
+          "isPick": false,
+          "heroId": 18,
+          "hero": "斯温",
+          "team": "dire",
+          "order": 3
+        },
+        {
+          "isPick": false,
+          "heroId": 38,
+          "hero": "兽王",
+          "team": "radiant",
+          "order": 4
+        },
+        {
+          "isPick": false,
+          "heroId": 12,
+          "hero": "幻影长矛手",
+          "team": "dire",
+          "order": 5
+        },
+        {
+          "isPick": true,
+          "heroId": 114,
+          "hero": "齐天大圣",
+          "team": "radiant",
+          "order": 6
+        },
+        {
+          "isPick": true,
+          "heroId": 75,
+          "hero": "沉默术士",
+          "team": "dire",
+          "order": 7
+        },
+        {
+          "isPick": true,
+          "heroId": 15,
+          "hero": "剃刀",
+          "team": "dire",
+          "order": 8
+        },
+        {
+          "isPick": true,
+          "heroId": 126,
+          "hero": "虚无之灵",
+          "team": "radiant",
+          "order": 9
+        },
+        {
+          "isPick": true,
+          "heroId": 5,
+          "hero": "水晶室女",
+          "team": "radiant",
+          "order": 10
+        },
+        {
+          "isPick": true,
+          "heroId": 32,
+          "hero": "力丸",
+          "team": "dire",
+          "order": 11
+        },
+        {
+          "isPick": true,
+          "heroId": 100,
+          "hero": "巨牙海民",
+          "team": "dire",
+          "order": 12
+        },
+        {
+          "isPick": true,
+          "heroId": 101,
+          "hero": "天怒法师",
+          "team": "radiant",
+          "order": 13
+        },
+        {
+          "isPick": true,
+          "heroId": 51,
+          "hero": "发条技师",
+          "team": "radiant",
+          "order": 14
+        },
+        {
+          "isPick": true,
+          "heroId": 67,
+          "hero": "幽鬼",
+          "team": "dire",
+          "order": 15
+        }
+      ],
+      "players": {
+        "语语": {
+          "hero": "天怒法师",
+          "gpm": 316,
+          "xpm": 588,
+          "heroDamage": 20211,
+          "towerDamage": 112,
+          "heroHealing": 0,
+          "netWorth": 12709,
+          "lastHits": 49,
+          "denies": 1,
+          "items": [
+            {
+              "id": 256,
+              "slug": "",
+              "name": "#256"
+            },
+            {
+              "id": 29,
+              "slug": "",
+              "name": "#29"
+            },
+            {
+              "id": 37,
+              "slug": "",
+              "name": "#37"
+            },
+            {
+              "id": 102,
+              "slug": "",
+              "name": "#102"
+            }
+          ]
+        },
+        "野见愁": {
+          "hero": "齐天大圣",
+          "gpm": 930,
+          "xpm": 1286,
+          "heroDamage": 106500,
+          "towerDamage": 23177,
+          "heroHealing": 0,
+          "netWorth": 54541,
+          "lastHits": 785,
+          "denies": 6,
+          "items": [
+            {
+              "id": 1097,
+              "slug": "",
+              "name": "#1097"
+            },
+            {
+              "id": 116,
+              "slug": "",
+              "name": "#116"
+            },
+            {
+              "id": 137,
+              "slug": "",
+              "name": "#137"
+            },
+            {
+              "id": 110,
+              "slug": "",
+              "name": "#110"
+            },
+            {
+              "id": 1806,
+              "slug": "",
+              "name": "#1806"
+            },
+            {
+              "id": 160,
+              "slug": "",
+              "name": "#160"
+            }
+          ]
+        },
+        "零点零": {
+          "hero": "虚无之灵",
+          "gpm": 483,
+          "xpm": 947,
+          "heroDamage": 35975,
+          "towerDamage": 1984,
+          "heroHealing": 534,
+          "netWorth": 25716,
+          "lastHits": 273,
+          "denies": 0,
+          "items": [
+            {
+              "id": 108,
+              "slug": "",
+              "name": "#108"
+            },
+            {
+              "id": 100,
+              "slug": "",
+              "name": "#100"
+            },
+            {
+              "id": 147,
+              "slug": "",
+              "name": "#147"
+            },
+            {
+              "id": 116,
+              "slug": "",
+              "name": "#116"
+            },
+            {
+              "id": 63,
+              "slug": "",
+              "name": "#63"
+            }
+          ]
+        },
+        "舅哥": {
+          "hero": "发条技师",
+          "gpm": 419,
+          "xpm": 704,
+          "heroDamage": 34847,
+          "towerDamage": 2348,
+          "heroHealing": 0,
+          "netWorth": 19593,
+          "lastHits": 203,
+          "denies": 18,
+          "items": [
+            {
+              "id": 63,
+              "slug": "",
+              "name": "#63"
+            },
+            {
+              "id": 40,
+              "slug": "",
+              "name": "#40"
+            },
+            {
+              "id": 226,
+              "slug": "",
+              "name": "#226"
+            },
+            {
+              "id": 108,
+              "slug": "",
+              "name": "#108"
+            },
+            {
+              "id": 116,
+              "slug": "",
+              "name": "#116"
+            },
+            {
+              "id": 127,
+              "slug": "",
+              "name": "#127"
+            }
+          ]
+        },
+        "junjun": {
+          "hero": "水晶室女",
+          "gpm": 358,
+          "xpm": 741,
+          "heroDamage": 19884,
+          "towerDamage": 655,
+          "heroHealing": 125,
+          "netWorth": 14995,
+          "lastHits": 102,
+          "denies": 2,
+          "items": [
+            {
+              "id": 1,
+              "slug": "",
+              "name": "#1"
+            },
+            {
+              "id": 218,
+              "slug": "",
+              "name": "#218"
+            },
+            {
+              "id": 102,
+              "slug": "",
+              "name": "#102"
+            },
+            {
+              "id": 214,
+              "slug": "",
+              "name": "#214"
+            },
+            {
+              "id": 254,
+              "slug": "",
+              "name": "#254"
+            }
+          ]
+        },
+        "Reap": {
+          "hero": "剃刀",
+          "gpm": 530,
+          "xpm": 984,
+          "heroDamage": 44324,
+          "towerDamage": 2725,
+          "heroHealing": 0,
+          "netWorth": 26559,
+          "lastHits": 457,
+          "denies": 11,
+          "items": [
+            {
+              "id": 96,
+              "slug": "",
+              "name": "#96"
+            },
+            {
+              "id": 116,
+              "slug": "",
+              "name": "#116"
+            },
+            {
+              "id": 263,
+              "slug": "",
+              "name": "#263"
+            },
+            {
+              "id": 147,
+              "slug": "",
+              "name": "#147"
+            },
+            {
+              "id": 63,
+              "slug": "",
+              "name": "#63"
+            },
+            {
+              "id": 114,
+              "slug": "",
+              "name": "#114"
+            }
+          ]
+        },
+        "lvlv": {
+          "hero": "力丸",
+          "gpm": 566,
+          "xpm": 1042,
+          "heroDamage": 44329,
+          "towerDamage": 972,
+          "heroHealing": 0,
+          "netWorth": 27485,
+          "lastHits": 415,
+          "denies": 39,
+          "items": [
+            {
+              "id": 147,
+              "slug": "",
+              "name": "#147"
+            },
+            {
+              "id": 1097,
+              "slug": "",
+              "name": "#1097"
+            },
+            {
+              "id": 225,
+              "slug": "",
+              "name": "#225"
+            },
+            {
+              "id": 63,
+              "slug": "",
+              "name": "#63"
+            },
+            {
+              "id": 160,
+              "slug": "",
+              "name": "#160"
+            }
+          ]
+        },
+        "LD": {
+          "hero": "巨牙海民",
+          "gpm": 287,
+          "xpm": 538,
+          "heroDamage": 13727,
+          "towerDamage": 50,
+          "heroHealing": 0,
+          "netWorth": 10478,
+          "lastHits": 32,
+          "denies": 4,
+          "items": [
+            {
+              "id": 1,
+              "slug": "",
+              "name": "#1"
+            },
+            {
+              "id": 37,
+              "slug": "",
+              "name": "#37"
+            },
+            {
+              "id": 229,
+              "slug": "",
+              "name": "#229"
+            },
+            {
+              "id": 214,
+              "slug": "",
+              "name": "#214"
+            }
+          ]
+        },
+        "松鼠": {
+          "hero": "幽鬼",
+          "gpm": 649,
+          "xpm": 972,
+          "heroDamage": 75749,
+          "towerDamage": 2000,
+          "heroHealing": 0,
+          "netWorth": 29097,
+          "lastHits": 641,
+          "denies": 11,
+          "items": [
+            {
+              "id": 147,
+              "slug": "",
+              "name": "#147"
+            },
+            {
+              "id": 1097,
+              "slug": "",
+              "name": "#1097"
+            },
+            {
+              "id": 137,
+              "slug": "",
+              "name": "#137"
+            },
+            {
+              "id": 108,
+              "slug": "",
+              "name": "#108"
+            },
+            {
+              "id": 160,
+              "slug": "",
+              "name": "#160"
+            },
+            {
+              "id": 63,
+              "slug": "",
+              "name": "#63"
+            }
+          ]
+        },
+        "阿太": {
+          "hero": "沉默术士",
+          "gpm": 345,
+          "xpm": 579,
+          "heroDamage": 17226,
+          "towerDamage": 0,
+          "heroHealing": 0,
+          "netWorth": 15861,
+          "lastHits": 178,
+          "denies": 5,
+          "items": [
+            {
+              "id": 43,
+              "slug": "",
+              "name": "#43"
+            },
+            {
+              "id": 180,
+              "slug": "",
+              "name": "#180"
+            },
+            {
+              "id": 110,
+              "slug": "",
+              "name": "#110"
+            },
+            {
+              "id": 36,
+              "slug": "",
+              "name": "#36"
+            },
+            {
+              "id": 102,
+              "slug": "",
+              "name": "#102"
+            },
+            {
+              "id": 37,
+              "slug": "",
+              "name": "#37"
+            }
+          ]
+        }
+      }
+    },
+    "12.29#2": {
+      "matchId": 9177933549,
+      "startTime": "2026-12-29 21:58",
+      "duration": "51:31",
+      "picksBans": [
+        {
+          "isPick": false,
+          "heroId": 136,
+          "hero": "玛西",
+          "team": "dire",
+          "order": 0
+        },
+        {
+          "isPick": false,
+          "heroId": 110,
+          "hero": "凤凰",
+          "team": "radiant",
+          "order": 1
+        },
+        {
+          "isPick": false,
+          "heroId": 85,
+          "hero": "不朽尸王",
+          "team": "dire",
+          "order": 2
+        },
+        {
+          "isPick": false,
+          "heroId": 98,
+          "hero": "伐木机",
+          "team": "radiant",
+          "order": 3
+        },
+        {
+          "isPick": false,
+          "heroId": 54,
+          "hero": "噬魂鬼",
+          "team": "dire",
+          "order": 4
+        },
+        {
+          "isPick": false,
+          "heroId": 68,
+          "hero": "远古冰魄",
+          "team": "radiant",
+          "order": 5
+        },
+        {
+          "isPick": true,
+          "heroId": 114,
+          "hero": "齐天大圣",
+          "team": "dire",
+          "order": 6
+        },
+        {
+          "isPick": true,
+          "heroId": 44,
+          "hero": "幻影刺客",
+          "team": "radiant",
+          "order": 7
+        },
+        {
+          "isPick": true,
+          "heroId": 2,
+          "hero": "斧王",
+          "team": "radiant",
+          "order": 8
+        },
+        {
+          "isPick": true,
+          "heroId": 43,
+          "hero": "死亡先知",
+          "team": "dire",
+          "order": 9
+        },
+        {
+          "isPick": true,
+          "heroId": 5,
+          "hero": "水晶室女",
+          "team": "dire",
+          "order": 10
+        },
+        {
+          "isPick": true,
+          "heroId": 101,
+          "hero": "天怒法师",
+          "team": "radiant",
+          "order": 11
+        },
+        {
+          "isPick": true,
+          "heroId": 123,
+          "hero": "森海飞霞",
+          "team": "radiant",
+          "order": 12
+        },
+        {
+          "isPick": true,
+          "heroId": 53,
+          "hero": "先知",
+          "team": "dire",
+          "order": 13
+        },
+        {
+          "isPick": true,
+          "heroId": 49,
+          "hero": "龙骑士",
+          "team": "dire",
+          "order": 14
+        },
+        {
+          "isPick": true,
+          "heroId": 22,
+          "hero": "宙斯",
+          "team": "radiant",
+          "order": 15
+        }
+      ],
+      "players": {
+        "Reap": {
+          "hero": "斧王",
+          "gpm": 318,
+          "xpm": 537,
+          "heroDamage": 6813,
+          "towerDamage": 0,
+          "heroHealing": 0,
+          "netWorth": 12670,
+          "lastHits": 199,
+          "denies": 4,
+          "items": [
+            {
+              "id": 1,
+              "slug": "",
+              "name": "#1"
+            },
+            {
+              "id": 37,
+              "slug": "",
+              "name": "#37"
+            },
+            {
+              "id": 116,
+              "slug": "",
+              "name": "#116"
+            },
+            {
+              "id": 36,
+              "slug": "",
+              "name": "#36"
+            },
+            {
+              "id": 50,
+              "slug": "",
+              "name": "#50"
+            },
+            {
+              "id": 9,
+              "slug": "",
+              "name": "#9"
+            }
+          ]
+        },
+        "野见愁": {
+          "hero": "幻影刺客",
+          "gpm": 703,
+          "xpm": 930,
+          "heroDamage": 34971,
+          "towerDamage": 6631,
+          "heroHealing": 0,
+          "netWorth": 29654,
+          "lastHits": 646,
+          "denies": 6,
+          "items": [
+            {
+              "id": 208,
+              "slug": "",
+              "name": "#208"
+            },
+            {
+              "id": 116,
+              "slug": "",
+              "name": "#116"
+            },
+            {
+              "id": 156,
+              "slug": "",
+              "name": "#156"
+            },
+            {
+              "id": 225,
+              "slug": "",
+              "name": "#225"
+            },
+            {
+              "id": 168,
+              "slug": "",
+              "name": "#168"
+            },
+            {
+              "id": 145,
+              "slug": "",
+              "name": "#145"
+            }
+          ]
+        },
+        "零点零": {
+          "hero": "宙斯",
+          "gpm": 541,
+          "xpm": 676,
+          "heroDamage": 40234,
+          "towerDamage": 0,
+          "heroHealing": 0,
+          "netWorth": 22886,
+          "lastHits": 437,
+          "denies": 1,
+          "items": [
+            {
+              "id": 232,
+              "slug": "",
+              "name": "#232"
+            },
+            {
+              "id": 110,
+              "slug": "",
+              "name": "#110"
+            },
+            {
+              "id": 108,
+              "slug": "",
+              "name": "#108"
+            },
+            {
+              "id": 277,
+              "slug": "",
+              "name": "#277"
+            },
+            {
+              "id": 48,
+              "slug": "",
+              "name": "#48"
+            },
+            {
+              "id": 77,
+              "slug": "",
+              "name": "#77"
+            }
+          ]
+        },
+        "舅哥": {
+          "hero": "森海飞霞",
+          "gpm": 276,
+          "xpm": 544,
+          "heroDamage": 13731,
+          "towerDamage": 48,
+          "heroHealing": 893,
+          "netWorth": 11734,
+          "lastHits": 52,
+          "denies": 0,
+          "items": [
+            {
+              "id": 267,
+              "slug": "",
+              "name": "#267"
+            },
+            {
+              "id": 102,
+              "slug": "",
+              "name": "#102"
+            },
+            {
+              "id": 206,
+              "slug": "",
+              "name": "#206"
+            },
+            {
+              "id": 43,
+              "slug": "",
+              "name": "#43"
+            },
+            {
+              "id": 40,
+              "slug": "",
+              "name": "#40"
+            },
+            {
+              "id": 180,
+              "slug": "",
+              "name": "#180"
+            }
+          ]
+        },
+        "语语": {
+          "hero": "天怒法师",
+          "gpm": 272,
+          "xpm": 499,
+          "heroDamage": 19231,
+          "towerDamage": 42,
+          "heroHealing": 0,
+          "netWorth": 10328,
+          "lastHits": 40,
+          "denies": 5,
+          "items": [
+            {
+              "id": 40,
+              "slug": "",
+              "name": "#40"
+            },
+            {
+              "id": 256,
+              "slug": "",
+              "name": "#256"
+            },
+            {
+              "id": 77,
+              "slug": "",
+              "name": "#77"
+            },
+            {
+              "id": 29,
+              "slug": "",
+              "name": "#29"
+            },
+            {
+              "id": 102,
+              "slug": "",
+              "name": "#102"
+            }
+          ]
+        },
+        "junjun": {
+          "hero": "先知",
+          "gpm": 453,
+          "xpm": 662,
+          "heroDamage": 24605,
+          "towerDamage": 3595,
+          "heroHealing": 2802,
+          "netWorth": 19705,
+          "lastHits": 236,
+          "denies": 9,
+          "items": [
+            {
+              "id": 127,
+              "slug": "",
+              "name": "#127"
+            },
+            {
+              "id": 96,
+              "slug": "",
+              "name": "#96"
+            },
+            {
+              "id": 108,
+              "slug": "",
+              "name": "#108"
+            },
+            {
+              "id": 29,
+              "slug": "",
+              "name": "#29"
+            },
+            {
+              "id": 267,
+              "slug": "",
+              "name": "#267"
+            }
+          ]
+        },
+        "lvlv": {
+          "hero": "死亡先知",
+          "gpm": 506,
+          "xpm": 818,
+          "heroDamage": 21566,
+          "towerDamage": 8871,
+          "heroHealing": 0,
+          "netWorth": 22098,
+          "lastHits": 332,
+          "denies": 5,
+          "items": [
+            {
+              "id": 256,
+              "slug": "",
+              "name": "#256"
+            },
+            {
+              "id": 1,
+              "slug": "",
+              "name": "#1"
+            },
+            {
+              "id": 100,
+              "slug": "",
+              "name": "#100"
+            },
+            {
+              "id": 63,
+              "slug": "",
+              "name": "#63"
+            },
+            {
+              "id": 1854,
+              "slug": "",
+              "name": "#1854"
+            },
+            {
+              "id": 108,
+              "slug": "",
+              "name": "#108"
+            }
+          ]
+        },
+        "松鼠": {
+          "hero": "龙骑士",
+          "gpm": 476,
+          "xpm": 718,
+          "heroDamage": 22655,
+          "towerDamage": 3975,
+          "heroHealing": 400,
+          "netWorth": 20438,
+          "lastHits": 288,
+          "denies": 1,
+          "items": [
+            {
+              "id": 1,
+              "slug": "",
+              "name": "#1"
+            },
+            {
+              "id": 116,
+              "slug": "",
+              "name": "#116"
+            },
+            {
+              "id": 151,
+              "slug": "",
+              "name": "#151"
+            },
+            {
+              "id": 119,
+              "slug": "",
+              "name": "#119"
+            },
+            {
+              "id": 63,
+              "slug": "",
+              "name": "#63"
+            }
+          ]
+        },
+        "小王": {
+          "hero": "水晶室女",
+          "gpm": 312,
+          "xpm": 545,
+          "heroDamage": 11230,
+          "towerDamage": 257,
+          "heroHealing": 0,
+          "netWorth": 13336,
+          "lastHits": 73,
+          "denies": 2,
+          "items": [
+            {
+              "id": 254,
+              "slug": "",
+              "name": "#254"
+            },
+            {
+              "id": 36,
+              "slug": "",
+              "name": "#36"
+            },
+            {
+              "id": 256,
+              "slug": "",
+              "name": "#256"
+            },
+            {
+              "id": 102,
+              "slug": "",
+              "name": "#102"
+            },
+            {
+              "id": 214,
+              "slug": "",
+              "name": "#214"
+            }
+          ]
+        },
+        "阿太": {
+          "hero": "齐天大圣",
+          "gpm": 595,
+          "xpm": 931,
+          "heroDamage": 30228,
+          "towerDamage": 8579,
+          "heroHealing": 0,
+          "netWorth": 28448,
+          "lastHits": 442,
+          "denies": 19,
+          "items": [
+            {
+              "id": 116,
+              "slug": "",
+              "name": "#116"
+            },
+            {
+              "id": 63,
+              "slug": "",
+              "name": "#63"
+            },
+            {
+              "id": 160,
+              "slug": "",
+              "name": "#160"
+            },
+            {
+              "id": 4205,
+              "slug": "",
+              "name": "#4205"
+            },
+            {
+              "id": 108,
+              "slug": "",
+              "name": "#108"
+            },
+            {
+              "id": 137,
+              "slug": "",
+              "name": "#137"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "updatedAt": "2026-12-29 23:08:24"
+}

@@ -15,6 +15,7 @@ import datetime as dt
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -75,10 +76,48 @@ def load_steam_api_key() -> str:
     return ""
 
 
-def http_get_json(url: str, timeout: int = 15):
-    req = urllib.request.Request(url, headers={"User-Agent": "XiaotianCup-Collector/1.0"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+def http_get_json(url: str, timeout: int = 15, retries: int = 3):
+    last_err = None
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "XiaotianCup-Collector/1.0"})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            last_err = e
+            if e.code in (429, 500, 502, 503, 504) and attempt < retries - 1:
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            raise
+        except Exception as e:
+            last_err = e
+            if attempt < retries - 1:
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            raise
+    raise last_err
+
+
+def fetch_match_detail_with_fallback(match_id: int, api_key: str) -> dict:
+    """优先调用 Valve Steam Web API GetMatchDetails（带重试），若 500/失败则自动降级 OpenDota"""
+    if api_key:
+        url = (
+            "https://api.steampowered.com/IDOTA2Match_570/GetMatchDetails/v1/?"
+            + urllib.parse.urlencode({"match_id": str(match_id), "key": api_key})
+        )
+        try:
+            res = http_get_json(url, timeout=15, retries=3).get("result", {})
+            if res and res.get("players"):
+                return res
+        except Exception as e:
+            print(f"      Steam GetMatchDetails({match_id}) 失败 ({e})，自动切换 OpenDota 接口...")
+    try:
+        od = http_get_json(f"https://api.opendota.com/api/matches/{match_id}", timeout=15, retries=2)
+        if isinstance(od, dict) and od.get("players"):
+            return od
+    except Exception as e:
+        print(f"      OpenDota matches/{match_id} 失败: {e}")
+    return {}
 
 
 def http_post_json(url: str, timeout: int = 15):
@@ -284,11 +323,7 @@ def main():
     raw_details = []
     all_account_ids = []
     for mid in match_ids:
-        url = (
-            "https://api.steampowered.com/IDOTA2Match_570/GetMatchDetails/v1/?"
-            + urllib.parse.urlencode({"match_id": str(mid), "key": api_key})
-        )
-        detail = http_get_json(url, timeout=15).get("result", {})
+        detail = fetch_match_detail_with_fallback(mid, api_key)
         if not detail or not detail.get("players"):
             continue
         start_ts = int(detail.get("start_time") or 0)

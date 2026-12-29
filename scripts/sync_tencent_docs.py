@@ -441,6 +441,7 @@ def main():
     print("[5/6] Scanning & fetching match detail sheets ...")
     in_range = False
     match_tabs = []
+    pos_idx = 0
     for tb in all_tabs:
         nm = tb.get("name", "")
         if nm == ">>start":
@@ -448,8 +449,14 @@ def main():
             continue
         if nm == ">>end":
             break
-        if in_range and (not re.match(r"^\d+$", nm) or nm in active_days):
-            match_tabs.append(tb)
+        if in_range:
+            eff_name = nm
+            is_active_slot = pos_idx < len(active_days)
+            if re.match(r"^\d+$", nm) and is_active_slot:
+                eff_name = active_days[pos_idx]
+            if (not re.match(r"^\d+$", nm)) or (nm in active_days) or is_active_slot:
+                match_tabs.append({"id": tb["id"], "name": eff_name, "rawName": nm})
+            pos_idx += 1
 
     match_days = []
     active_days_by_name = {p["shortName"]: set() for p in players}
