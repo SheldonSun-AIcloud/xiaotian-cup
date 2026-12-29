@@ -1,5 +1,9 @@
 deploy-bundle.zip
 pending_match_*.json
+pending_league_*.json
+.env
+.env.local
+*.secret
 *.tmp
 .DS_Store
 Thumbs.db

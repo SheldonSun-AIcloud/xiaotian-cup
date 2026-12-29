@@ -1,6 +1,8 @@
 {
-  "note": "《我爱小田杯2.0》Dota2 游戏昵称 -> 腾讯文档选手简称(shortName) 永久映射表",
-  "updatedAt": "2026-12-28",
+  "note": "《我爱小田杯2.0》Dota2 游戏昵称 / 数字ID(account_id) -> 腾讯文档选手简称(shortName) 永久映射表",
+  "leagueId": 20770,
+  "updatedAt": "2026-12-29",
+  "accountIdToShortName": {},
   "idToShortName": {
     "非洲刘德华": "junjun",
     "vv.tian": "小田",

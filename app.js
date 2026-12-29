@@ -53,7 +53,7 @@
     "天涯墨客": "grimstroke", "森海飞霞": "hoodwink", "松鼠": "hoodwink", "虚无之灵": "void_spirit", "紫猫": "void_spirit",
     "电炎绝手": "snapfire", "老奶奶": "snapfire", "玛尔斯": "mars", "百戏大王": "ringmaster",
     "破晓辰星": "dawnbreaker", "大锤": "dawnbreaker", "玛西": "marci", "兽": "primal_beast",
-    "琼英碧灵": "muerta", "奶绿": "muerta", "凯": "kez"
+    "琼英碧灵": "muerta", "奶绿": "muerta", "凯": "kez", "朗戈": "largo"
   };
 
   function getHeroIconUrl(heroName) {
