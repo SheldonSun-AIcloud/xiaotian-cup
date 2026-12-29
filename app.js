@@ -5,8 +5,10 @@
   const THEME_KEY = "xiaotian_cup_2_theme_v1";
   const VALID_PAGES = ["scoreboard", "matches", "heroes", "players", "prizes", "rules"];
 
-  // Valve official Dota 2 hero portrait CDN slug map (126+ heroes + common aliases)
+  // Valve official Dota 2 hero & item portrait CDN
   const HERO_CDN_BASE = "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/";
+  const ITEM_CDN_BASE = "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/";
+  const TREND_COLORS = ["#f5a623", "#e5484d", "#38bdf8", "#22c55e", "#a855f7", "#ec4899", "#14b8a6", "#f97316"];
   const HERO_SLUG_MAP = {
     "敌法师": "antimage", "斧王": "axe", "祸乱之源": "bane", "血魔": "bloodseeker",
     "水晶室女": "crystal_maiden", "冰女": "crystal_maiden", "卓尔游侠": "drow_ranger", "小黑": "drow_ranger",
@@ -114,6 +116,13 @@
     // Page 2: Matches
     selectedMatchDayIdx: 0,
     matchSubTab: "games", // games | summary
+    // Page 1 extra: Trend & Synergy
+    trendSelectedNames: null, // null = auto top 6
+    synergyTab: "best", // best | worst | rival
+    // Tools: Balancer & Poster
+    balancerSelectedIds: new Set(),
+    lastPosterDataUrl: "",
+    lastPosterFilename: "xiaotiancup_poster.png",
     // Page 2.5: Heroes
     heroFilter: "all", // all | popular | perfect | cold
     heroPlayer: "all",
@@ -210,7 +219,232 @@
       }
       sorted[i].rank = currentRank;
     }
+
+    // 附加上一赛日排名变化（rankDelta）与当前连胜/连败（streakType / streakCount）
+    const activeDays = (state.data.meta && state.data.meta.activeMatchDays) || [];
+    if (activeDays.length >= 2) {
+      const prevDays = activeDays.slice(0, activeDays.length - 1);
+      const prevScored = sorted.map((p) => {
+        const prevScore = prevDays.reduce((s, d) => s + (Number((p.dailyScores && p.dailyScores[d]) || 0)), 0);
+        return { id: p.id, prevScore };
+      });
+      prevScored.sort((a, b) => b.prevScore - a.prevScore || a.id - b.id);
+      const prevRankMap = new Map();
+      let pr = 1;
+      for (let i = 0; i < prevScored.length; i++) {
+        if (i > 0 && prevScored[i].prevScore !== prevScored[i - 1].prevScore) pr = i + 1;
+        prevRankMap.set(prevScored[i].id, pr);
+      }
+      sorted.forEach((p) => {
+        const oldR = prevRankMap.get(p.id);
+        p.rankDelta = oldR != null ? oldR - p.rank : 0;
+      });
+    } else {
+      sorted.forEach((p) => { p.rankDelta = 0; });
+    }
+
+    const streakMap = new Map();
+    (state.data.matchDays || []).forEach((d) => {
+      (d.matches || []).forEach((m) => {
+        [...((m.teamA && m.teamA.players) || []), ...((m.teamB && m.teamB.players) || [])].forEach((mp) => {
+          const isW = mp.result === "胜";
+          const cur = streakMap.get(mp.name);
+          if (!cur) streakMap.set(mp.name, { type: isW ? "W" : "L", count: 1 });
+          else if ((isW && cur.type === "W") || (!isW && cur.type === "L")) cur.count++;
+          else streakMap.set(mp.name, { type: isW ? "W" : "L", count: 1 });
+        });
+      });
+    });
+    sorted.forEach((p) => {
+      const st = streakMap.get(p.shortName);
+      p.streakType = st ? st.type : "";
+      p.streakCount = st ? st.count : 0;
+    });
+
     return sorted;
+  }
+
+  function computeSynergyAndRivals() {
+    const togetherMap = new Map();
+    const againstMap = new Map();
+
+    function addPair(map, key, a, b, isWin) {
+      if (!map.has(key)) map.set(key, { a, b, games: 0, wins: 0, losses: 0 });
+      const r = map.get(key);
+      r.games++;
+      if (isWin) r.wins++; else r.losses++;
+    }
+
+    (state.data.matchDays || []).forEach((d) => {
+      (d.matches || []).forEach((m) => {
+        const teamA = (m.teamA && m.teamA.players) || [];
+        const teamB = (m.teamB && m.teamB.players) || [];
+        [teamA, teamB].forEach((team) => {
+          for (let i = 0; i < team.length; i++) {
+            for (let j = i + 1; j < team.length; j++) {
+              const pair = [team[i].name, team[j].name].sort((x, y) => x.localeCompare(y, "zh-CN"));
+              addPair(togetherMap, pair[0] + "||" + pair[1], pair[0], pair[1], team[i].result === "胜");
+            }
+          }
+        });
+        teamA.forEach((pa) => {
+          teamB.forEach((pb) => {
+            addPair(againstMap, pa.name + ">>" + pb.name, pa.name, pb.name, pa.result === "胜");
+            addPair(againstMap, pb.name + ">>" + pa.name, pb.name, pa.name, pb.result === "胜");
+          });
+        });
+      });
+    });
+
+    const together = Array.from(togetherMap.values()).map((r) =>
+      Object.assign({}, r, { winRate: r.games > 0 ? r.wins / r.games : 0 })
+    );
+    const against = Array.from(againstMap.values()).map((r) =>
+      Object.assign({}, r, { winRate: r.games > 0 ? r.wins / r.games : 0 })
+    );
+    return { together, against };
+  }
+
+  function getPersonalSynergy(shortName, synData) {
+    const myTogether = synData.together
+      .filter((r) => r.a === shortName || r.b === shortName)
+      .map((r) => ({ partner: r.a === shortName ? r.b : r.a, games: r.games, wins: r.wins, losses: r.losses, winRate: r.winRate }));
+    const myAgainst = synData.against
+      .filter((r) => r.a === shortName)
+      .map((r) => ({ opp: r.b, games: r.games, wins: r.wins, losses: r.losses, winRate: r.winRate }));
+
+    const togMin2 = myTogether.filter((x) => x.games >= 2);
+    const togPool = togMin2.length ? togMin2 : myTogether;
+    const agMin2 = myAgainst.filter((x) => x.games >= 2);
+    const agPool = agMin2.length ? agMin2 : myAgainst;
+
+    return {
+      bestMate: togPool.slice().sort((a, b) => b.winRate - a.winRate || b.wins - a.wins || b.games - a.games)[0] || null,
+      worstMate: togPool.slice().sort((a, b) => a.winRate - b.winRate || b.losses - a.losses || b.games - a.games)[0] || null,
+      favTarget: agPool.slice().sort((a, b) => b.winRate - a.winRate || b.wins - a.wins || b.games - a.games)[0] || null,
+      nemesis: agPool.slice().sort((a, b) => a.winRate - b.winRate || b.losses - a.losses || b.games - a.games)[0] || null
+    };
+  }
+
+  function computeMatchMvpScore(mp, teamKills, teamHeroDmg) {
+    const k = Number(mp.kills) || 0;
+    const d = Number(mp.deaths) || 0;
+    const a = Number(mp.assists) || 0;
+    const kp = teamKills > 0 ? Math.min(1, (k + a) / teamKills) : 0;
+    const kda = (k + a * 0.72) / Math.max(1, d);
+    let score = 5.2 + Math.min(3.4, kda * 0.42) + kp * 1.45 + (mp.result === "胜" ? 0.85 : -0.35);
+    if (mp.rampage > 0) score += 0.9;
+    if (mp.heroDamage > 0 && teamHeroDmg > 0) {
+      const dmgShare = mp.heroDamage / teamHeroDmg;
+      score += Math.min(1.0, dmgShare * 2.4);
+    }
+    if (mp.gpm > 0) {
+      score += Math.min(0.6, Math.max(0, (mp.gpm - 350) / 700));
+    }
+    return Math.max(3.0, Math.min(10.0, score));
+  }
+
+  function computePlayerPower(p) {
+    if (!p || p.matches === 0) return 50.0;
+    const conf = Math.min(1, p.matches / 5);
+    const wrScore = 50 + ((Number(p.winRate) || 0.5) - 0.5) * 44 * conf;
+    const kdaScore = Math.min(18, Math.max(-10, ((Number(p.kda) || 2.5) - 2.6) * 4.2)) * conf;
+    const effScore = Math.min(12, Math.max(-8, (Number(p.scoreEfficiency) || 0) * 5.5)) * conf;
+    return Math.round(Math.max(25, Math.min(98, wrScore + kdaScore + effScore)) * 10) / 10;
+  }
+
+  function computePlayerRadar(p, allPlayers, heroStats) {
+    const active = allPlayers.filter((x) => x.matches > 0);
+    if (!p || p.matches === 0 || !active.length) return null;
+    const avgK = active.map((x) => x.kills / x.matches);
+    const avgA = active.map((x) => x.assists / x.matches);
+    const avgD = active.map((x) => x.deaths / x.matches);
+    const poolCounts = active.map((x) => {
+      const hp = heroStats.byPlayer.get(x.shortName);
+      return hp ? hp.uniqueHeroes : 1;
+    });
+
+    const maxK = Math.max(1, ...avgK);
+    const maxA = Math.max(1, ...avgA);
+    const maxD = Math.max(1, ...avgD);
+    const minD = Math.min(...avgD);
+    const maxPool = Math.max(1, ...poolCounts);
+
+    const pK = p.kills / p.matches;
+    const pA = p.assists / p.matches;
+    const pD = p.deaths / p.matches;
+    const pPoolObj = heroStats.byPlayer.get(p.shortName);
+    const pPool = pPoolObj ? pPoolObj.uniqueHeroes : 1;
+
+    const norm = (val, max) => Math.round(Math.max(15, Math.min(100, (val / Math.max(1e-6, max)) * 96)));
+    const survNorm = (dVal) => {
+      if (maxD === minD) return 65;
+      return Math.round(Math.max(18, Math.min(100, 22 + ((maxD - dVal) / (maxD - minD)) * 78)));
+    };
+
+    const pVals = [
+      norm(pK, maxK),
+      norm(pA, maxA),
+      survNorm(pD),
+      Math.round(Math.max(15, Math.min(100, p.winRate * 100))),
+      norm(pPool, maxPool)
+    ];
+
+    const mean = (arr) => arr.reduce((s, v) => s + v, 0) / arr.length;
+    const avgVals = [
+      norm(mean(avgK), maxK),
+      norm(mean(avgA), maxA),
+      survNorm(mean(avgD)),
+      Math.round(mean(active.map((x) => x.winRate * 100))),
+      norm(mean(poolCounts), maxPool)
+    ];
+
+    return {
+      labels: ["输出/击杀", "参战/助攻", "生存/低死", "胜率掌控", "英雄池深度"],
+      values: pVals,
+      leagueAvg: avgVals
+    };
+  }
+
+  function renderRadarSvg(radar) {
+    if (!radar) {
+      return `<div style="padding:36px 12px; color:var(--text-muted); font-size:12px; text-align:center;">出战 1 场后自动生成五维雷达图</div>`;
+    }
+    const cx = 110, cy = 104, R = 68;
+    const angles = radar.labels.map((_, i) => -Math.PI / 2 + (i * 2 * Math.PI) / 5);
+    const pt = (val, idx) => {
+      const r = (val / 100) * R;
+      return [cx + r * Math.cos(angles[idx]), cy + r * Math.sin(angles[idx])];
+    };
+    const polyStr = (vals) => vals.map((v, i) => pt(v, i).map((n) => n.toFixed(1)).join(",")).join(" ");
+
+    const grids = [25, 50, 75, 100].map(
+      (lv) => `<polygon points="${polyStr([lv, lv, lv, lv, lv])}" fill="none" stroke="var(--border)" stroke-width="1" />`
+    ).join("");
+    const spokes = angles.map((a) => `<line x1="${cx}" y1="${cy}" x2="${(cx + R * Math.cos(a)).toFixed(1)}" y2="${(cy + R * Math.sin(a)).toFixed(1)}" stroke="var(--border)" stroke-width="1" />`).join("");
+    const lbls = radar.labels.map((lbl, i) => {
+      const lx = cx + (R + 22) * Math.cos(angles[i]);
+      const ly = cy + (R + 18) * Math.sin(angles[i]);
+      return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="var(--text-secondary)" font-size="10.5" font-weight="600">${esc(lbl)}</text>`;
+    }).join("");
+    const dots = radar.values.map((v, i) => {
+      const [x, y] = pt(v, i);
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="var(--brand-amber)" stroke="var(--bg-surface)" stroke-width="1.2" />`;
+    }).join("");
+
+    return `
+      <svg viewBox="0 0 220 206" width="220" height="206" aria-label="五维能力雷达图">
+        ${grids}
+        ${spokes}
+        <polygon points="${polyStr(radar.leagueAvg)}" fill="rgba(148,163,184,0.12)" stroke="var(--text-muted)" stroke-width="1.2" stroke-dasharray="3 3" />
+        <polygon points="${polyStr(radar.values)}" fill="rgba(245,166,35,0.24)" stroke="var(--brand-amber)" stroke-width="2" />
+        ${dots}
+        ${lbls}
+      </svg>
+      <div style="display:flex; gap:12px; font-size:10.5px; color:var(--text-muted); margin-top:2px;">
+        <span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--brand-amber);margin-right:4px;"></i>个人能力</span>
+        <span><i style="display:inline-block;width:10px;height:0;border-top:1.5px dashed var(--text-muted);vertical-align:middle;margin-right:4px;"></i>赛事均值</span>
+      </div>`;
   }
 
   function buildPlayerLookup(players) {
@@ -824,17 +1058,26 @@
 
   function renderRankCell(p) {
     const cls = p.rank === 1 ? "top-1" : p.rank === 2 ? "top-2" : p.rank === 3 ? "top-3" : "";
-    return `<td class="align-center sticky-rank"><span class="rank-badge num ${cls}">${p.rank}</span></td>`;
+    let deltaHtml = "";
+    if (p.rankDelta > 0) deltaHtml = `<span class="rank-delta up num" title="较上一赛日上升 ${p.rankDelta} 名">↑${p.rankDelta}</span>`;
+    else if (p.rankDelta < 0) deltaHtml = `<span class="rank-delta down num" title="较上一赛日下降 ${Math.abs(p.rankDelta)} 名">↓${Math.abs(p.rankDelta)}</span>`;
+    return `<td class="align-center sticky-rank"><span class="rank-badge num ${cls}">${p.rank}</span>${deltaHtml}</td>`;
   }
 
   function renderPlayerCell(p) {
     const sponsorBadge = p.sponsor > 0 ? `<span class="sponsor-chip">金主</span>` : "";
+    let streakBadge = "";
+    if (p.streakCount >= 2) {
+      streakBadge = p.streakType === "W"
+        ? `<span class="streak-chip hot num">🔥${p.streakCount}连胜</span>`
+        : `<span class="streak-chip cold num">🧊${p.streakCount}连败</span>`;
+    }
     return `
     <td class="align-left sticky-player">
       <div class="player-cell">
         ${avatarHtml(p, "avatar-sm")}
         <div class="player-names">
-          <div class="player-short">${esc(p.shortName)}${sponsorBadge}</div>
+          <div class="player-short">${esc(p.shortName)}${sponsorBadge}${streakBadge}</div>
           <div class="player-wx">${esc(p.wechatName)} · #${p.id}</div>
         </div>
       </div>
@@ -988,6 +1231,166 @@
           <div class="hero-pool-icons">
             ${pp.heroes.slice(0, 4).map((hh) => heroIconHtml(hh.name, true)).join("")}
             ${pp.heroes.length > 4 ? `<span class="val-muted num" style="font-size:10.5px;">+${pp.heroes.length - 4}</span>` : ""}
+          </div>
+        </div>`;
+      })
+      .join("");
+  }
+
+  // ==================== TREND CHART & SYNERGY PANEL ====================
+  function renderTrendChart(players) {
+    const pillsEl = document.getElementById("trendPlayerPills");
+    const box = document.getElementById("trendChartBox");
+    if (!pillsEl || !box) return;
+
+    const active = players.filter((p) => p.matches > 0);
+    const days = (state.data.meta && state.data.meta.activeMatchDays) || [];
+    if (!active.length || !days.length) {
+      pillsEl.innerHTML = "";
+      box.innerHTML = `<div style="padding:50px; text-align:center; color:var(--text-muted);">暂无多赛日趋势数据</div>`;
+      return;
+    }
+
+    if (!state.trendSelectedNames) {
+      state.trendSelectedNames = active.slice(0, 6).map((p) => p.shortName);
+    }
+    const selSet = new Set(state.trendSelectedNames);
+
+    const colorByName = new Map();
+    active.forEach((p, idx) => colorByName.set(p.shortName, TREND_COLORS[idx % TREND_COLORS.length]));
+
+    pillsEl.innerHTML = active
+      .slice(0, 14)
+      .map((p) => {
+        const isSel = selSet.has(p.shortName);
+        const col = colorByName.get(p.shortName);
+        return `<button class="trend-pill ${isSel ? "active" : ""}" data-trend-name="${esc(p.shortName)}" type="button">
+          <span class="trend-dot" style="background:${isSel ? col : "var(--text-muted)"};"></span>
+          <span>${esc(p.shortName)}</span>
+        </button>`;
+      })
+      .join("");
+
+    const selectedPlayers = active.filter((p) => selSet.has(p.shortName));
+    const labels = ["起点", ...days];
+    const series = selectedPlayers.map((p) => {
+      let acc = 0;
+      const pts = [0];
+      days.forEach((d) => {
+        acc += Number((p.dailyScores && p.dailyScores[d]) || 0);
+        pts.push(acc);
+      });
+      return { player: p, color: colorByName.get(p.shortName), pts };
+    });
+
+    const allVals = series.flatMap((s) => s.pts).concat([0]);
+    const minV = Math.min(...allVals, -2);
+    const maxV = Math.max(...allVals, 4);
+    const padV = Math.max(1, (maxV - minV) * 0.14);
+    const yMin = Math.floor(minV - padV);
+    const yMax = Math.ceil(maxV + padV);
+
+    const W = 560, H = 250, ml = 38, mr = 24, mt = 18, mb = 30;
+    const cw = W - ml - mr;
+    const ch = H - mt - mb;
+    const xOf = (i) => ml + (labels.length > 1 ? (i / (labels.length - 1)) * cw : cw / 2);
+    const yOf = (v) => mt + ((yMax - v) / Math.max(1e-6, yMax - yMin)) * ch;
+
+    const yTicks = [];
+    const step = Math.max(1, Math.ceil((yMax - yMin) / 5));
+    for (let v = Math.ceil(yMin / step) * step; v <= yMax; v += step) yTicks.push(v);
+    if (!yTicks.includes(0) && yMin <= 0 && yMax >= 0) yTicks.push(0);
+
+    const gridLines = yTicks
+      .map((v) => {
+        const y = yOf(v);
+        const isZero = v === 0;
+        return `<line x1="${ml}" y1="${y.toFixed(1)}" x2="${W - mr}" y2="${y.toFixed(1)}" stroke="${isZero ? "var(--border-strong)" : "var(--border)"}" stroke-width="${isZero ? "1.3" : "1"}" ${isZero ? "" : 'stroke-dasharray="3 3"'} />
+        <text x="${ml - 7}" y="${(y + 3).toFixed(1)}" text-anchor="end" fill="var(--text-muted)" font-size="10.5" class="num">${v > 0 ? "+" + v : v}</text>`;
+      })
+      .join("");
+
+    const xLabels = labels
+      .map((lb, i) => `<text x="${xOf(i).toFixed(1)}" y="${H - 9}" text-anchor="middle" fill="var(--text-secondary)" font-size="11">${esc(lb)}</text>`)
+      .join("");
+
+    const linesSvg = series
+      .map((s) => {
+        const dPath = s.pts
+          .map((v, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`)
+          .join(" ");
+        const dots = s.pts
+          .map((v, i) => `<circle class="trend-pt" cx="${xOf(i).toFixed(1)}" cy="${yOf(v).toFixed(1)}" r="4" fill="${s.color}" stroke="var(--bg-surface)" stroke-width="1.5" data-tname="${esc(s.player.shortName)}" data-tday="${esc(labels[i])}" data-tval="${fmtSigned(v)}" style="cursor:pointer;" />`)
+          .join("");
+        const lastY = yOf(s.pts[s.pts.length - 1]);
+        return `<path d="${dPath}" fill="none" stroke="${s.color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+          ${dots}
+          <text x="${(W - mr + 4).toFixed(1)}" y="${(lastY + 3).toFixed(1)}" fill="${s.color}" font-size="10" font-weight="700">${esc(s.player.shortName.slice(0, 4))}</text>`;
+      })
+      .join("");
+
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="250" style="display:block;">${gridLines}${xLabels}${linesSvg}</svg>`;
+
+    box.querySelectorAll(".trend-pt").forEach((dot) => {
+      dot.addEventListener("mouseenter", (e) => {
+        showTooltip(e, `<div style="font-weight:800;margin-bottom:3px;">${esc(dot.dataset.tname)}</div><div>赛日：<strong>${esc(dot.dataset.tday)}</strong></div><div>累计积分：<strong class="num">${esc(dot.dataset.tval)} 分</strong></div>`);
+      });
+      dot.addEventListener("mousemove", moveTooltip);
+      dot.addEventListener("mouseleave", hideTooltip);
+    });
+  }
+
+  function renderSynergyPanel(players, synData) {
+    const listEl = document.getElementById("synergyList");
+    if (!listEl) return;
+    const lookup = buildPlayerLookup(players);
+
+    const togMin2 = synData.together.filter((r) => r.games >= 2);
+    const agMin2 = synData.against.filter((r) => r.games >= 2);
+
+    let rows = [];
+    if (state.synergyTab === "best") {
+      rows = (togMin2.length ? togMin2 : synData.together)
+        .slice()
+        .sort((a, b) => b.winRate - a.winRate || b.wins - a.wins || b.games - a.games)
+        .slice(0, 5);
+    } else if (state.synergyTab === "worst") {
+      rows = (togMin2.length ? togMin2 : synData.together)
+        .slice()
+        .sort((a, b) => a.winRate - b.winRate || b.losses - a.losses || b.games - a.games)
+        .slice(0, 5);
+    } else {
+      rows = (agMin2.length ? agMin2 : synData.against)
+        .slice()
+        .sort((a, b) => b.winRate - a.winRate || b.wins - a.wins || b.games - a.games)
+        .slice(0, 5);
+    }
+
+    if (!rows.length) {
+      listEl.innerHTML = `<div style="padding:28px; text-align:center; color:var(--text-muted); font-size:12.5px;">暂无足够的同场对局统计</div>`;
+      return;
+    }
+
+    listEl.innerHTML = rows
+      .map((r, idx) => {
+        const pA = lookup.byName.get(r.a);
+        const pB = lookup.byName.get(r.b);
+        const isRival = state.synergyTab === "rival";
+        const wrCls = state.synergyTab === "worst" ? "val-neg" : "val-pos";
+        const connText = isRival ? "压制" : "同队";
+        return `
+        <div class="synergy-row">
+          <div class="synergy-pair">
+            <span class="rank-badge num ${idx === 0 ? "top-1" : idx === 1 ? "top-2" : idx === 2 ? "top-3" : ""}">${idx + 1}</span>
+            ${avatarHtml(pA || { name: r.a }, "avatar-xs")}
+            <span class="synergy-link-name" ${pA ? `data-player-id="${pA.id}"` : ""}>${esc(r.a)}</span>
+            <span class="synergy-connector">${connText}</span>
+            ${avatarHtml(pB || { name: r.b }, "avatar-xs")}
+            <span class="synergy-link-name" ${pB ? `data-player-id="${pB.id}"` : ""}>${esc(r.b)}</span>
+          </div>
+          <div style="text-align:right; flex-shrink:0;" class="num">
+            <div style="font-weight:800; font-size:13.5px;" class="${wrCls}">${fmtPct(r.winRate)}</div>
+            <div style="font-size:11px; color:var(--text-muted);">${r.games}场 · ${r.wins}胜${r.losses}负</div>
           </div>
         </div>`;
       })
@@ -1259,7 +1662,10 @@
     gamesEl.style.display = state.matchSubTab === "games" ? "block" : "none";
     summaryEl.style.display = state.matchSubTab === "summary" ? "block" : "none";
 
-    function renderTeamTable(team) {
+    function renderTeamTable(team, mvpName) {
+      const teamKills = Math.max(1, team.kills || team.players.reduce((s, x) => s + (Number(x.kills) || 0), 0));
+      const teamDmg = team.players.reduce((s, x) => s + (Number(x.heroDamage) || 0), 0);
+      const hasDmg = teamDmg > 0;
       return `
       <div class="match-team-col">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -1269,9 +1675,9 @@
         <table class="match-mini-table">
           <thead>
             <tr>
-              <th>选手</th>
+              <th>选手 / 英雄${hasDmg ? " / 出装" : ""}</th>
               <th>K / D / A</th>
-              <th>KDA</th>
+              <th>${hasDmg ? "伤害 / GPM" : "参战 / 评分"}</th>
               <th>标签</th>
               <th>单场分</th>
             </tr>
@@ -1280,13 +1686,33 @@
             ${team.players
               .map((mp) => {
                 const pObj = lookup.byName.get(mp.name);
-                const kda = mp.deaths > 0 ? (mp.kills + mp.assists) / mp.deaths : mp.kills + mp.assists;
+                const mvpScore = computeMatchMvpScore(mp, teamKills, teamDmg);
+                const isMvp = mp.name === mvpName;
+                const kpPct = Math.min(100, Math.round(((mp.kills + mp.assists) / teamKills) * 100));
+                const dmgPct = hasDmg ? Math.round(((mp.heroDamage || 0) / teamDmg) * 100) : 0;
                 const badges = [];
+                if (isMvp) badges.push(`<span class="tag-mvp">👑 MVP</span>`);
                 if (mp.isDouble) {
                   badges.push(mp.result === "胜" ? `<span class="tag-double-win">2× 成功</span>` : `<span class="tag-double-loss">2× 翻车</span>`);
                 }
                 if (mp.rampage > 0) badges.push(`<span class="tag-rampage">暴走×${mp.rampage}</span>`);
                 const heroClean = String(mp.hero || "").trim();
+                const itemsHtml = Array.isArray(mp.items) && mp.items.length
+                  ? `<div class="match-items-row">${mp.items.map((it) => it.slug ? `<img class="dota-item-icon" src="${ITEM_CDN_BASE}${esc(it.slug)}.png" alt="${esc(it.name || it.slug)}" title="${esc(it.name || it.slug)}" loading="lazy" onerror="this.style.display='none'" />` : "").join("")}</div>`
+                  : "";
+                const metricCell = hasDmg
+                  ? `<div class="dmg-bar-wrap num">
+                      <div style="font-size:11px;"><strong>${(mp.heroDamage / 1000).toFixed(1)}k</strong> <span class="val-muted">(${dmgPct}%)</span></div>
+                      <div class="dmg-bar-track"><div class="dmg-bar-fill" style="width:${Math.min(100, dmgPct * 2.5).toFixed(0)}%"></div></div>
+                      <div style="font-size:10px; color:var(--text-muted);">GPM ${mp.gpm || "-"} · 评分 ${mvpScore.toFixed(1)}</div>
+                    </div>`
+                  : `<div class="dmg-bar-wrap num">
+                      <div style="font-size:11px; display:flex; align-items:center; justify-content:space-between; gap:4px;">
+                        <span class="val-muted">参战 ${kpPct}%</span>
+                        <span class="mvp-score-pill">${mvpScore.toFixed(1)}</span>
+                      </div>
+                      <div class="dmg-bar-track"><div class="dmg-bar-fill" style="width:${kpPct}%"></div></div>
+                    </div>`;
                 return `
                 <tr ${pObj ? `data-player-id="${pObj.id}"` : ""}>
                   <td>
@@ -1295,11 +1721,12 @@
                       <div class="match-player-stack">
                         <span style="font-weight:700;">${esc(mp.name)}</span>
                         ${heroClean ? `<span class="match-hero-line">${heroIconHtml(heroClean, true)}<span>${esc(heroClean)}</span></span>` : ""}
+                        ${itemsHtml}
                       </div>
                     </div>
                   </td>
                   <td class="num">${mp.kills} / ${mp.deaths} / ${mp.assists}</td>
-                  <td class="num ${kda >= 6 ? "val-amber" : ""}">${fmtNum(kda, 2)}</td>
+                  <td>${metricCell}</td>
                   <td>${badges.join(" ") || '<span class="val-muted">-</span>'}</td>
                   <td>${renderScorePill(mp.finalScore)}</td>
                 </tr>`;
@@ -1315,6 +1742,31 @@
         const totK = Math.max(1, (g.teamA.kills || 0) + (g.teamB.kills || 0));
         const pctA = ((g.teamA.kills || 0) / totK) * 100;
         const aWin = g.teamA.result === "胜";
+
+        // 计算单场 MVP（优先胜方最高综合评分）
+        const winTeam = aWin ? g.teamA : g.teamB;
+        const winKills = Math.max(1, winTeam.kills || 0);
+        const winDmg = (winTeam.players || []).reduce((s, x) => s + (Number(x.heroDamage) || 0), 0);
+        let mvpName = "";
+        let bestSc = -1;
+        (winTeam.players || []).forEach((mp) => {
+          const sc = computeMatchMvpScore(mp, winKills, winDmg);
+          if (sc > bestSc) { bestSc = sc; mvpName = mp.name; }
+        });
+
+        const metaExtra = [
+          g.duration ? `时长 ${g.duration}` : "",
+          g.matchId ? `Match #${g.matchId}` : ""
+        ].filter(Boolean).join(" · ");
+
+        const bans = (g.picksBans || []).filter((pb) => !pb.isPick);
+        const banStripHtml = bans.length
+          ? `<div class="match-ban-strip">
+              <strong style="color:var(--neg);">🚫 本场禁用 (${bans.length})：</strong>
+              ${bans.map((b) => `<span class="ban-hero-chip">${heroIconHtml(b.hero, true)}<span>${esc(b.hero)}</span></span>`).join("")}
+            </div>`
+          : "";
+
         return `
         <article class="match-card">
           <div class="match-banner">
@@ -1327,7 +1779,7 @@
             </div>
 
             <div class="match-vs-center">
-              <div class="match-title-tag">${esc(day.dateLabel)} · 第 ${g.matchNo} 场（${esc(g.label)}）</div>
+              <div class="match-title-tag">${esc(day.dateLabel)} · 第 ${g.matchNo} 场（${esc(g.label)}）${metaExtra ? ` · ${esc(metaExtra)}` : ""}</div>
               <div class="match-kill-score num">
                 <span class="${aWin ? "val-pos" : "val-neg"}">${g.teamA.kills}</span>
                 <span style="color:var(--text-muted); margin:0 6px; font-size:18px;">:</span>
@@ -1349,9 +1801,10 @@
           </div>
 
           <div class="match-teams-grid">
-            ${renderTeamTable(g.teamA)}
-            ${renderTeamTable(g.teamB)}
+            ${renderTeamTable(g.teamA, mvpName)}
+            ${renderTeamTable(g.teamB, mvpName)}
           </div>
+          ${banStripHtml}
         </article>`;
       })
       .join("");
@@ -1724,6 +2177,9 @@
         .join("");
     }
 
+    // 联赛 BP（禁选）趋势 & 高危绝活预警
+    renderHeroBpPanel(players, heroStats);
+
     // 底部：全员英雄池一览
     poolGridEl.innerHTML = playerPools
       .map((pp) => {
@@ -1755,6 +2211,109 @@
         </article>`;
       })
       .join("");
+  }
+
+  function renderHeroBpPanel(players, heroStats) {
+    const bodyEl = document.getElementById("heroBpBody");
+    const statusEl = document.getElementById("heroBpStatus");
+    if (!bodyEl) return;
+
+    const lookup = buildPlayerLookup(players);
+    const bpMap = new Map();
+    let bpGames = 0;
+
+    (state.data.matchDays || []).forEach((d) => {
+      (d.matches || []).forEach((m) => {
+        const pbs = m.picksBans || [];
+        if (pbs.length) {
+          bpGames++;
+          pbs.forEach((pb) => {
+            const hn = String(pb.hero || "").trim();
+            if (!hn) return;
+            if (!bpMap.has(hn)) bpMap.set(hn, { name: hn, bans: 0, picks: 0 });
+            const row = bpMap.get(hn);
+            if (pb.isPick) row.picks++; else row.bans++;
+          });
+        }
+      });
+    });
+
+    // 高危绝活针对预警（无论是否有 Ban 数据都自动生效）
+    const highThreatDuos = (heroStats.duos || [])
+      .filter((d) => d.wins >= 1 && (d.picks >= 2 || d.kda >= 8))
+      .sort((a, b) => b.wins - a.wins || b.winRate - a.winRate || b.kda - a.kda)
+      .slice(0, 6);
+
+    const threatHtml = `
+      <div>
+        <div class="home-hero-mini-title" style="margin-bottom:8px;">⚠️ 赛前 Ban 位预警（高威胁绝活组合）</div>
+        <div class="bp-alert-grid">
+          ${highThreatDuos
+            .map((d) => {
+              const pObj = lookup.byName.get(d.playerName);
+              return `
+              <div class="bp-alert-card" ${pObj ? `data-player-id="${pObj.id}"` : ""}>
+                <div class="hero-cell" style="gap:7px; min-width:0;">
+                  ${heroIconHtml(d.heroName, true)}
+                  <div style="min-width:0;">
+                    <div style="font-weight:700; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(d.playerName)} · ${esc(d.heroName)}</div>
+                    <div style="font-size:11px; color:var(--text-muted);" class="num">${d.wins}胜${d.losses}负 · KDA ${fmtNum(d.kda, 1)}</div>
+                  </div>
+                </div>
+                <span class="tag-double-loss" style="flex-shrink:0;">建议针对</span>
+              </div>`;
+            })
+            .join("")}
+        </div>
+      </div>`;
+
+    if (bpGames > 0) {
+      if (statusEl) statusEl.textContent = `已接入 League 20770 官方 BP 数据（覆盖 ${bpGames} 场联赛）`;
+      const topBp = Array.from(bpMap.values())
+        .map((r) => Object.assign({}, r, { total: r.bans + r.picks, rate: (r.bans + r.picks) / bpGames }))
+        .sort((a, b) => b.total - a.total || b.bans - a.bans)
+        .slice(0, 6);
+      const bpLeftHtml = `
+        <div>
+          <div class="home-hero-mini-title" style="margin-bottom:8px;">🚫 League 20770 官方 BP 总率 Top 6</div>
+          <div class="synergy-list">
+            ${topBp
+              .map(
+                (r) => `
+              <div class="synergy-row" style="padding:7px 10px;">
+                <div class="hero-cell">${heroIconHtml(r.name, true)}<strong>${esc(r.name)}</strong></div>
+                <div class="num" style="font-size:12px;">
+                  <span class="val-neg">Ban ${r.bans}</span> · <span class="val-pos">Pick ${r.picks}</span> · <strong class="val-amber">BP率 ${fmtPct(r.rate)}</strong>
+                </div>
+              </div>`
+              )
+              .join("")}
+          </div>
+        </div>`;
+      bodyEl.innerHTML = `<div class="bp-layout">${bpLeftHtml}${threatHtml}</div>`;
+    } else {
+      if (statusEl) statusEl.textContent = `League 20770 首场联赛开打后自动解锁官方 Ban 率榜 · 当前展示高危绝活与热门 Pick 预警`;
+      const topPickBp = (heroStats.heroes || []).slice(0, 6);
+      const bpLeftHtml = `
+        <div>
+          <div class="home-hero-mini-title" style="margin-bottom:8px;">🔥 当前热门 Pick 趋势 Top 6（联赛开打后叠加 Ban 率）</div>
+          <div class="synergy-list">
+            ${topPickBp
+              .map(
+                (h) => `
+              <div class="synergy-row" style="padding:7px 10px;">
+                <div class="hero-cell">${heroIconHtml(h.name, true)}<strong>${esc(h.name)}</strong></div>
+                <div class="num" style="font-size:12px;">
+                  <span>登场 ${h.picks} 场 (${fmtPct(h.picks / Math.max(1, heroStats.totalGamesWithHeroes))})</span> ·
+                  <strong class="${h.winRate >= 0.5 ? "val-pos" : "val-neg"}">${fmtPct(h.winRate)} 胜率</strong>
+                </div>
+              </div>`
+              )
+              .join("")}
+          </div>
+        </div>`;
+      bodyEl.innerHTML = `<div class="bp-layout">${bpLeftHtml}${threatHtml}</div>`;
+    }
   }
 
   // ==================== PAGE 3: 运动员介绍 ====================
@@ -2081,22 +2640,61 @@
 
     document.getElementById("playerModalHeader").innerHTML = `
       ${avatarHtml(p, "detail-avatar")}
-      <div>
+      <div style="flex:1; min-width:0;">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <h2 id="playerModalTitle" style="margin:0; font-size:20px;">${esc(p.shortName)}</h2>
           <span class="rank-badge ${p.rank === 1 ? "top-1" : p.rank === 2 ? "top-2" : p.rank === 3 ? "top-3" : ""}">第 ${p.rank} 名</span>
+          ${p.streakCount >= 2 ? (p.streakType === "W" ? `<span class="streak-chip hot num">🔥${p.streakCount}连胜</span>` : `<span class="streak-chip cold num">🧊${p.streakCount}连败</span>`) : ""}
           ${p.sponsor > 0 ? `<span class="sponsor-chip">赛事赞助商 ${fmtMoney(p.sponsor)}</span>` : ""}
+          <button class="btn-link" id="btnPlayerPoster" data-poster-player="${p.id}" type="button" style="margin-left:auto;">📸 生成战绩海报</button>
         </div>
         <div style="color:var(--text-secondary); font-size:13px; margin-top:3px;">
-          微信群名：${esc(p.wechatName)} · 选手序号 #${p.id}
+          微信群名：${esc(p.wechatName)} · 选手序号 #${p.id} · 综合战力 <strong class="num val-amber">${computePlayerPower(p)}</strong>
         </div>
       </div>`;
 
     const history = getPlayerMatchHistory(p.shortName);
     const heroStats = computeHeroAnalytics();
     const pHeroPool = heroStats.byPlayer.get(p.shortName);
+    const synData = computeSynergyAndRivals();
+    const psyn = getPersonalSynergy(p.shortName, synData);
+    const radar = computePlayerRadar(p, players, heroStats);
+
     const bioBlock = p.bio
       ? `<div class="roster-bio-box" style="margin-bottom:14px;"><span class="roster-bio-tag">💬 小田的评价</span>${esc(p.bio)}</div>`
+      : "";
+
+    const radarAndSynergyHtml = p.matches > 0
+      ? `<div class="modal-analytics-grid">
+          <div class="radar-box">
+            <div style="font-size:12px; font-weight:700; color:var(--text-secondary); margin-bottom:2px;">🕸️ 五维能力雷达图</div>
+            ${renderRadarSvg(radar)}
+          </div>
+          <div class="personal-synergy-box">
+            <div style="font-size:12px; font-weight:700; color:var(--text-secondary);">🤝 个人羁绊与克星档案</div>
+            <div class="psyn-grid">
+              <div class="psyn-card">
+                <div class="psyn-label">💎 最佳拍档（同队）</div>
+                <div class="psyn-val val-pos">${psyn.bestMate ? `${esc(psyn.bestMate.partner)} <span class="num" style="font-size:11.5px;">${fmtPct(psyn.bestMate.winRate)} (${psyn.bestMate.wins}W-${psyn.bestMate.losses}L)</span>` : '<span class="val-muted">暂无</span>'}</div>
+              </div>
+              <div class="psyn-card">
+                <div class="psyn-label">💀 毒奶队友（同队）</div>
+                <div class="psyn-val val-neg">${psyn.worstMate ? `${esc(psyn.worstMate.partner)} <span class="num" style="font-size:11.5px;">${fmtPct(psyn.worstMate.winRate)} (${psyn.worstMate.wins}W-${psyn.worstMate.losses}L)</span>` : '<span class="val-muted">暂无</span>'}</div>
+              </div>
+              <div class="psyn-card">
+                <div class="psyn-label">🎯 最爱打的对手</div>
+                <div class="psyn-val val-pos">${psyn.favTarget ? `${esc(psyn.favTarget.opp)} <span class="num" style="font-size:11.5px;">${fmtPct(psyn.favTarget.winRate)} (${psyn.favTarget.wins}W-${psyn.favTarget.losses}L)</span>` : '<span class="val-muted">暂无</span>'}</div>
+              </div>
+              <div class="psyn-card">
+                <div class="psyn-label">🛡️ 最大天敌克星</div>
+                <div class="psyn-val val-neg">${psyn.nemesis ? `${esc(psyn.nemesis.opp)} <span class="num" style="font-size:11.5px;">${fmtPct(psyn.nemesis.winRate)} (${psyn.nemesis.wins}W-${psyn.nemesis.losses}L)</span>` : '<span class="val-muted">暂无</span>'}</div>
+              </div>
+            </div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:auto;">
+              优先统计同场 ≥2 场组合，数据随赛程自动更新。
+            </div>
+          </div>
+        </div>`
       : "";
 
     const poolStripHtml = pHeroPool && pHeroPool.heroes.length
@@ -2152,6 +2750,7 @@
 
     document.getElementById("playerModalBody").innerHTML = `
       ${bioBlock}
+      ${radarAndSynergyHtml}
       ${poolStripHtml}
       <div class="detail-grid">
         <div class="detail-stat">
@@ -2182,6 +2781,508 @@
       ${historyHtml}`;
 
     document.getElementById("playerModal").classList.add("open");
+    const posterBtn = document.getElementById("btnPlayerPoster");
+    if (posterBtn) {
+      posterBtn.addEventListener("click", () => generatePlayerPoster(p.id));
+    }
+  }
+
+  // ==================== BALANCED 5V5 TEAM BALANCER ====================
+  function openBalancerModal() {
+    const players = computeEnrichedPlayers();
+    if (state.balancerSelectedIds.size === 0) {
+      // 默认选中最近一场对局的 10 人（不足 10 人则补积分前 10）
+      selectLastMatch10(players);
+    }
+    renderBalancerPicker(players);
+    if (state.balancerSelectedIds.size === 10) {
+      solveAndRenderBalancer(players);
+    } else {
+      document.getElementById("balancerResults").innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-muted); font-size:13px;">请选择刚好 10 位选手后点击「⚡ 生成最优分队方案」</div>`;
+    }
+    document.getElementById("balancerModal").classList.add("open");
+  }
+
+  function selectLastMatch10(players) {
+    state.balancerSelectedIds.clear();
+    const lookup = buildPlayerLookup(players);
+    const days = state.data.matchDays || [];
+    const lastDay = days[days.length - 1];
+    const lastGame = lastDay && lastDay.matches && lastDay.matches[lastDay.matches.length - 1];
+    if (lastGame) {
+      [...(lastGame.teamA.players || []), ...(lastGame.teamB.players || [])].forEach((mp) => {
+        const pObj = lookup.byName.get(mp.name);
+        if (pObj && state.balancerSelectedIds.size < 10) state.balancerSelectedIds.add(pObj.id);
+      });
+    }
+    if (state.balancerSelectedIds.size < 10) {
+      players.forEach((p) => {
+        if (state.balancerSelectedIds.size < 10) state.balancerSelectedIds.add(p.id);
+      });
+    }
+  }
+
+  function renderBalancerPicker(players) {
+    const grid = document.getElementById("balancerPickerGrid");
+    const counter = document.getElementById("balancerCounter");
+    if (!grid || !counter) return;
+
+    counter.textContent = `已选 ${state.balancerSelectedIds.size} / 10 人`;
+    counter.style.color = state.balancerSelectedIds.size === 10 ? "var(--pos)" : "var(--brand-amber)";
+
+    const sorted = players.slice().sort((a, b) => (b.matches > 0 ? 1 : 0) - (a.matches > 0 ? 1 : 0) || a.rank - b.rank || a.id - b.id);
+    grid.innerHTML = sorted
+      .map((p) => {
+        const sel = state.balancerSelectedIds.has(p.id);
+        const pwr = computePlayerPower(p);
+        return `
+        <button class="bal-pick-btn ${sel ? "selected" : ""}" data-bal-pid="${p.id}" type="button">
+          ${avatarHtml(p, "avatar-xs")}
+          <div style="min-width:0; flex:1;">
+            <div style="font-weight:700; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(p.shortName)}</div>
+            <div class="num" style="font-size:10.5px; color:var(--text-muted);">战力 ${pwr} · ${p.matches > 0 ? fmtPct(p.winRate) : "首秀"}</div>
+          </div>
+        </button>`;
+      })
+      .join("");
+  }
+
+  function solveAndRenderBalancer(players) {
+    const resEl = document.getElementById("balancerResults");
+    if (!resEl) return;
+    if (state.balancerSelectedIds.size !== 10) {
+      resEl.innerHTML = `<div style="text-align:center; padding:18px; color:var(--neg); font-size:13px;">当前已选 ${state.balancerSelectedIds.size} 人，请刚好选择 10 位选手再分队！</div>`;
+      return;
+    }
+
+    const pool = players
+      .filter((p) => state.balancerSelectedIds.has(p.id))
+      .map((p) => Object.assign({}, p, { power: computePlayerPower(p) }));
+
+    // 穷举全部 C(10,5)/2 = 126 种唯一 5v5 分队（固定第 0 号选手在天辉）
+    const totalPower = pool.reduce((s, p) => s + p.power, 0);
+    const combos = [];
+    for (let a = 1; a < 10; a++) {
+      for (let b = a + 1; b < 10; b++) {
+        for (let c = b + 1; c < 10; c++) {
+          for (let d = c + 1; d < 10; d++) {
+            const t1Idx = new Set([0, a, b, c, d]);
+            const team1 = [];
+            const team2 = [];
+            pool.forEach((p, idx) => (t1Idx.has(idx) ? team1.push(p) : team2.push(p)));
+            const sum1 = team1.reduce((s, p) => s + p.power, 0);
+            const sum2 = totalPower - sum1;
+            const diff = Math.abs(sum1 - sum2);
+            // 同队高分选手分布方差惩罚，防止"1带4"极端格局
+            const max1 = Math.max(...team1.map((x) => x.power));
+            const max2 = Math.max(...team2.map((x) => x.power));
+            const spreadPenalty = Math.abs(max1 - max2) * 0.15;
+            combos.push({
+              team1: team1.sort((x, y) => y.power - x.power),
+              team2: team2.sort((x, y) => y.power - x.power),
+              sum1,
+              sum2,
+              diff,
+              score: diff + spreadPenalty
+            });
+          }
+        }
+      }
+    }
+    combos.sort((x, y) => x.score - y.score || x.diff - y.diff);
+    const top3 = combos.slice(0, 3);
+
+    resEl.innerHTML = top3
+      .map((sol, idx) => {
+        const balancePct = Math.max(0, Math.min(100, 100 - sol.diff * 1.6));
+        const prob1 = Math.round((1 / (1 + Math.exp(-(sol.sum1 - sol.sum2) / 28))) * 100);
+        const prob2 = 100 - prob1;
+        const copyText = `【我爱小田杯2.0 均衡分队方案${idx + 1}】\n天辉(${sol.sum1.toFixed(1)}战力): ${sol.team1.map((x) => x.shortName).join(" / ")}\n夜魇(${sol.sum2.toFixed(1)}战力): ${sol.team2.map((x) => x.shortName).join(" / ")}\n均衡度 ${balancePct.toFixed(1)}% · 预计胜率 ${prob1}% vs ${prob2}%`;
+
+        function renderSide(title, team, sum, prob, badgeCls) {
+          return `
+          <div class="bal-team-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="font-size:13.5px;">${title}</strong>
+              <span class="team-result-badge ${badgeCls} num">战力 ${sum.toFixed(1)} · 胜率 ${prob}%</span>
+            </div>
+            ${team
+              .map(
+                (m) => `
+              <div class="bal-member-line">
+                <div class="player-cell" style="gap:6px;">
+                  ${avatarHtml(m, "avatar-xs")}
+                  <span style="font-weight:700;">${esc(m.shortName)}</span>
+                </div>
+                <span class="num val-muted" style="font-size:11.5px;">战力 <strong style="color:var(--text-primary);">${m.power}</strong> · KDA ${fmtNum(m.kda, 1)}</span>
+              </div>`
+              )
+              .join("")}
+          </div>`;
+        }
+
+        return `
+        <div class="bal-solution-card ${idx === 0 ? "best" : ""}">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="rank-badge ${idx === 0 ? "top-1" : ""}">方案 ${idx + 1}${idx === 0 ? " · 推荐" : ""}</span>
+              <span class="num" style="font-size:12.5px; color:var(--text-secondary);">战力差 <strong class="val-pos">${sol.diff.toFixed(1)}</strong> · 均衡度 <strong class="val-amber">${balancePct.toFixed(1)}%</strong></span>
+            </div>
+            <button class="btn" data-copy-bal="${esc(copyText)}" type="button" style="padding:4px 10px; font-size:12px;">📋 复制发微信群</button>
+          </div>
+          <div class="bal-teams-row">
+            ${renderSide("🌿 天辉阵容", sol.team1, sol.sum1, prob1, "win")}
+            ${renderSide("🔥 夜魇阵容", sol.team2, sol.sum2, prob2, "loss")}
+          </div>
+        </div>`;
+      })
+      .join("");
+  }
+
+  // ==================== WECHAT HD POSTER GENERATOR ====================
+  function loadImageSafe(src) {
+    return new Promise((resolve) => {
+      if (!src) return resolve(null);
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function openPosterModal(dataUrl, filename, titleText) {
+    state.lastPosterDataUrl = dataUrl;
+    state.lastPosterFilename = filename;
+    document.getElementById("posterModalTitle").textContent = titleText || "📸 微信群高清战报海报";
+    document.getElementById("posterPreviewWrap").innerHTML = `<img src="${dataUrl}" alt="${esc(titleText)}" />`;
+    document.getElementById("posterModal").classList.add("open");
+  }
+
+  async function generateDayPoster(dayIdx) {
+    const matchDays = state.data.matchDays || [];
+    if (!matchDays.length) return;
+    const idx = dayIdx != null ? dayIdx : matchDays.length - 1;
+    const day = matchDays[Math.max(0, Math.min(matchDays.length - 1, idx))];
+    const players = computeEnrichedPlayers();
+    const summary = computeSummary(players);
+    const games = day.matches || [];
+    const daySum = (day.summary || []).slice().sort((a, b) => b.totalScore - a.totalScore || b.wins - a.wins || b.kills - a.kills);
+    const mvp = daySum[0];
+
+    const W = 900;
+    const H = 640 + games.length * 145;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    // Deep esports gradient background
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#0b0f19");
+    bg.addColorStop(0.5, "#111827");
+    bg.addColorStop(1, "#090d16");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle crimson/amber glow accents
+    const g1 = ctx.createRadialGradient(140, 80, 10, 140, 80, 320);
+    g1.addColorStop(0, "rgba(229,72,77,0.22)");
+    g1.addColorStop(1, "rgba(229,72,77,0)");
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, W, 420);
+
+    const g2 = ctx.createRadialGradient(780, 100, 10, 780, 100, 320);
+    g2.addColorStop(0, "rgba(245,166,35,0.18)");
+    g2.addColorStop(1, "rgba(245,166,35,0)");
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, W, 420);
+
+    // Header bar
+    const logoImg = await loadImageSafe("assets/logo.jpg");
+    if (logoImg) {
+      ctx.save();
+      drawRoundRect(ctx, 44, 40, 76, 76, 16);
+      ctx.clip();
+      ctx.drawImage(logoImg, 44, 40, 76, 76);
+      ctx.restore();
+    }
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "900 36px 'Microsoft YaHei', 'PingFang SC', sans-serif";
+    ctx.fillText("《我爱小田杯 2.0》赛日战报", 138, 76);
+
+    ctx.fillStyle = "#f5a623";
+    ctx.font = "700 20px 'Microsoft YaHei', 'PingFang SC', sans-serif";
+    ctx.fillText(`📅 赛日 ${day.dateLabel}  ·  共 ${games.length} 场 5v5 内战  ·  单分价值 ${fmtMoney(summary.pointValue)}`, 138, 110);
+
+    // Top 3 KPI summary cards
+    const dayKills = games.reduce((s, g) => s + (g.teamA.kills || 0) + (g.teamB.kills || 0), 0);
+    const kpiBoxes = [
+      { label: "当日得分 MVP", val: mvp ? `${mvp.name} (${fmtSigned(mvp.totalScore)}分)` : "-", sub: mvp ? `${mvp.wins}胜${mvp.losses}负 · ${mvp.kills}/${mvp.deaths}/${mvp.assists}` : "", col: "#f5a623" },
+      { label: "当日总人头", val: `${dayKills} 击杀`, sub: `场均 ${(dayKills / Math.max(1, games.length)).toFixed(1)} 杀 · ${daySum.length} 人参战`, col: "#e5484d" },
+      { label: "当前积分榜首", val: players[0] ? `${players[0].shortName} (${fmtSigned(players[0].totalScore)}分)` : "-", sub: players[0] ? `暂获预计奖金 ${fmtMoney(players[0].prize)}` : "", col: "#22c55e" }
+    ];
+
+    kpiBoxes.forEach((kb, i) => {
+      const bx = 44 + i * 276;
+      drawRoundRect(ctx, bx, 146, 260, 114, 16);
+      ctx.fillStyle = "rgba(255,255,255,0.05)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.12)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 15px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(kb.label, bx + 18, 178);
+
+      ctx.fillStyle = kb.col;
+      ctx.font = "800 24px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(kb.val, bx + 18, 214);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "500 14px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(kb.sub, bx + 18, 242);
+    });
+
+    // Match scoreboards
+    let curY = 290;
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "800 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("⚔️ 单场 5v5 战况速览", 44, curY);
+    curY += 20;
+
+    games.forEach((g) => {
+      drawRoundRect(ctx, 44, curY, W - 88, 126, 14);
+      ctx.fillStyle = "rgba(18, 24, 38, 0.92)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.1)";
+      ctx.stroke();
+
+      const aWin = g.teamA.result === "胜";
+      ctx.fillStyle = "#f5a623";
+      ctx.font = "700 16px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(`${day.dateLabel} · ${g.label}${g.duration ? " · " + g.duration : ""}`, 64, curY + 30);
+
+      ctx.fillStyle = aWin ? "#22c55e" : "#ef4444";
+      ctx.font = "900 28px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(`${g.teamA.kills}`, W - 180, curY + 34);
+      ctx.fillStyle = "#64748b";
+      ctx.fillText(":", W - 134, curY + 32);
+      ctx.fillStyle = !aWin ? "#22c55e" : "#ef4444";
+      ctx.fillText(`${g.teamB.kills}`, W - 114, curY + 34);
+
+      const lineA = `${g.teamA.result === "胜" ? "🏆 胜方" : "💀 败方"}：` + (g.teamA.players || []).map((p) => `${p.name}${p.hero ? "(" + p.hero + ")" : ""}`).join("、");
+      const lineB = `${g.teamB.result === "胜" ? "🏆 胜方" : "💀 败方"}：` + (g.teamB.players || []).map((p) => `${p.name}${p.hero ? "(" + p.hero + ")" : ""}`).join("、");
+
+      ctx.fillStyle = aWin ? "#bbf7d0" : "#cbd5e1";
+      ctx.font = "600 15px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(lineA.slice(0, 56), 64, curY + 68);
+
+      ctx.fillStyle = !aWin ? "#bbf7d0" : "#cbd5e1";
+      ctx.fillText(lineB.slice(0, 56), 64, curY + 100);
+
+      curY += 142;
+    });
+
+    // Day Red/Black Movers
+    curY += 16;
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "800 22px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("📊 当日积分红黑榜", 44, curY);
+    curY += 18;
+
+    const topMovers = daySum.slice(0, 4);
+    const botMovers = daySum.slice(-3).reverse();
+
+    drawRoundRect(ctx, 44, curY, 398, 172, 14);
+    ctx.fillStyle = "rgba(34,197,94,0.08)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(34,197,94,0.28)";
+    ctx.stroke();
+    ctx.fillStyle = "#4ade80";
+    ctx.font = "800 17px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("🔥 当日上分榜", 64, curY + 32);
+    topMovers.forEach((m, i) => {
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "700 16px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(`${i + 1}. ${m.name}`, 64, curY + 66 + i * 28);
+      ctx.fillStyle = "#4ade80";
+      ctx.fillText(`${fmtSigned(m.totalScore)}分 (${m.wins}W-${m.losses}L · ${m.kills}/${m.deaths}/${m.assists})`, 190, curY + 66 + i * 28);
+    });
+
+    drawRoundRect(ctx, 458, curY, 398, 172, 14);
+    ctx.fillStyle = "rgba(239,68,68,0.08)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(239,68,68,0.28)";
+    ctx.stroke();
+    ctx.fillStyle = "#f87171";
+    ctx.font = "800 17px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("🧊 当日承压榜", 478, curY + 32);
+    botMovers.forEach((m, i) => {
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "700 16px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(`${i + 1}. ${m.name}`, 478, curY + 66 + i * 32);
+      ctx.fillStyle = "#fca5a5";
+      ctx.fillText(`${fmtSigned(m.totalScore)}分 (${m.wins}W-${m.losses}L · ${m.kills}/${m.deaths}/${m.assists})`, 604, curY + 66 + i * 32);
+    });
+
+    // Footer
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "600 15px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("完整互动看板 / 英雄分析 / 奖金池：https://is.gd/xiaotiancup2", 44, H - 34);
+    ctx.fillStyle = "#64748b";
+    ctx.fillText(`生成时间：${new Date().toLocaleString("zh-CN")}`, W - 290, H - 34);
+
+    openPosterModal(canvas.toDataURL("image/png"), `我爱小田杯2.0_${day.dateLabel}_赛日战报.png`, `📸 ${day.dateLabel} 赛日战报海报`);
+  }
+
+  async function generatePlayerPoster(playerId) {
+    const players = computeEnrichedPlayers();
+    const p = players.find((x) => x.id === Number(playerId));
+    if (!p) return;
+    const heroStats = computeHeroAnalytics();
+    const pPool = heroStats.byPlayer.get(p.shortName);
+    const psyn = getPersonalSynergy(p.shortName, computeSynergyAndRivals());
+
+    const W = 820, H = 960;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#0b0f1a");
+    bg.addColorStop(1, "#131b2e");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const glow = ctx.createRadialGradient(160, 140, 20, 160, 140, 360);
+    glow.addColorStop(0, "rgba(245,166,35,0.25)");
+    glow.addColorStop(1, "rgba(245,166,35,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, 480);
+
+    // Header
+    ctx.fillStyle = "#f5a623";
+    ctx.font = "800 18px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("《我爱小田杯 2.0》选手个人战绩名片", 44, 54);
+
+    // Avatar
+    const avImg = await loadImageSafe(p.avatar || "assets/logo.jpg");
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(106, 148, 56, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+    if (avImg) {
+      ctx.drawImage(avImg, 50, 92, 112, 112);
+    } else {
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(50, 92, 112, 112);
+    }
+    ctx.restore();
+    ctx.strokeStyle = "#f5a623";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(106, 148, 56, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 40px 'Microsoft YaHei', sans-serif";
+    ctx.fillText(p.shortName, 186, 140);
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "600 18px 'Microsoft YaHei', sans-serif";
+    ctx.fillText(`当前第 ${p.rank} 名 · 微信群名：${p.wechatName} · 综合战力 ${computePlayerPower(p)}`, 186, 176);
+
+    // 6 Stats Grid
+    const stats = [
+      { label: "累计总分", val: `${fmtSigned(p.totalScore)} 分`, col: p.totalScore >= 0 ? "#4ade80" : "#f87171" },
+      { label: "预计奖金", val: fmtMoney(p.prize), col: "#f5a623" },
+      { label: "综合胜率", val: p.matches > 0 ? `${fmtPct(p.winRate)} (${p.wins}W-${p.losses}L)` : "未出战", col: "#38bdf8" },
+      { label: "场均 KDA", val: p.matches > 0 ? `${fmtNum(p.kda, 2)} (${p.kills}/${p.deaths}/${p.assists})` : "-", col: "#f8fafc" },
+      { label: "双倍战绩", val: `${p.doubles} 次 (${fmtPct(p.doubleSuccessRate)})`, col: "#c084fc" },
+      { label: "净盈利", val: fmtMoney(p.profit, true), col: p.profit >= 0 ? "#4ade80" : "#f87171" }
+    ];
+    stats.forEach((st, i) => {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const sx = 44 + col * 374;
+      const sy = 236 + row * 102;
+      drawRoundRect(ctx, sx, sy, 358, 86, 14);
+      ctx.fillStyle = "rgba(255,255,255,0.05)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.1)";
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 15px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(st.label, sx + 18, sy + 30);
+
+      ctx.fillStyle = st.col;
+      ctx.font = "800 24px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(st.val, sx + 18, sy + 66);
+    });
+
+    // Top Heroes
+    drawRoundRect(ctx, 44, 558, W - 88, 112, 14);
+    ctx.fillStyle = "rgba(255,255,255,0.04)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.1)";
+    ctx.stroke();
+    ctx.fillStyle = "#f5a623";
+    ctx.font = "800 17px 'Microsoft YaHei', sans-serif";
+    ctx.fillText(`🦸 常用英雄池（共 ${pPool ? pPool.uniqueHeroes : 0} 位）`, 64, 592);
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "600 17px 'Microsoft YaHei', sans-serif";
+    const heroLine = pPool && pPool.heroes.length
+      ? pPool.heroes.slice(0, 5).map((h) => `${h.name}(${h.wins}W-${h.losses}L)`).join("  ·  ")
+      : "暂无英雄记录";
+    ctx.fillText(heroLine.slice(0, 44), 64, 636);
+
+    // Personal Synergy
+    drawRoundRect(ctx, 44, 688, W - 88, 112, 14);
+    ctx.fillStyle = "rgba(255,255,255,0.04)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.1)";
+    ctx.stroke();
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "800 17px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("🤝 羁绊与克星", 64, 722);
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "600 16px 'Microsoft YaHei', sans-serif";
+    const synLine1 = `最佳拍档：${psyn.bestMate ? `${psyn.bestMate.partner} (${fmtPct(psyn.bestMate.winRate)})` : "-"}    |    最爱打：${psyn.favTarget ? `${psyn.favTarget.opp} (${fmtPct(psyn.favTarget.winRate)})` : "-"}`;
+    const synLine2 = `毒奶队友：${psyn.worstMate ? `${psyn.worstMate.partner} (${fmtPct(psyn.worstMate.winRate)})` : "-"}    |    最大克星：${psyn.nemesis ? `${psyn.nemesis.opp} (${fmtPct(psyn.nemesis.winRate)})` : "-"}`;
+    ctx.fillText(synLine1, 64, 756);
+    ctx.fillText(synLine2, 64, 784);
+
+    // Bio
+    drawRoundRect(ctx, 44, 818, W - 88, 82, 14);
+    ctx.fillStyle = "rgba(245,166,35,0.09)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(245,166,35,0.3)";
+    ctx.stroke();
+    ctx.fillStyle = "#fcd34d";
+    ctx.font = "700 15px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("💬 小田评语：" + (p.bio || "期待赛场高光表现！").slice(0, 38), 64, 865);
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "600 14px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("我爱小田杯 2.0 线上实时看板 · https://is.gd/xiaotiancup2", 44, H - 24);
+
+    openPosterModal(canvas.toDataURL("image/png"), `我爱小田杯2.0_${p.shortName}_战绩海报.png`, `📸 ${p.shortName} · 个人战绩名片`);
   }
 
   // Export CSV
@@ -2215,10 +3316,13 @@
     const players = computeEnrichedPlayers();
     const summary = computeSummary(players);
     const heroStats = computeHeroAnalytics();
+    const synData = computeSynergyAndRivals();
     renderHeaderAndNav(players, summary, heroStats);
     renderScoreboardKPI(players, summary, heroStats);
     renderSpotlight(players);
     renderHomeHeroSummary(players, heroStats);
+    renderTrendChart(players);
+    renderSynergyPanel(players, synData);
     renderScoreChart(players);
     renderKdaChart(players);
     renderFilterPills(players, summary);
@@ -2422,6 +3526,134 @@
       }
     });
 
+    // Trend player toggle pills
+    const trendPillsEl = document.getElementById("trendPlayerPills");
+    if (trendPillsEl) {
+      trendPillsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-trend-name]");
+        if (!btn) return;
+        const name = btn.dataset.trendName;
+        const players = computeEnrichedPlayers();
+        if (!state.trendSelectedNames) {
+          state.trendSelectedNames = players.filter((p) => p.matches > 0).slice(0, 6).map((p) => p.shortName);
+        }
+        const idx = state.trendSelectedNames.indexOf(name);
+        if (idx >= 0) {
+          if (state.trendSelectedNames.length > 1) state.trendSelectedNames.splice(idx, 1);
+        } else {
+          state.trendSelectedNames.push(name);
+        }
+        renderTrendChart(players);
+      });
+    }
+
+    // Synergy sub-tabs
+    const synTabsEl = document.getElementById("synergyTabs");
+    if (synTabsEl) {
+      synTabsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-syn-tab]");
+        if (!btn) return;
+        state.synergyTab = btn.dataset.synTab;
+        synTabsEl.querySelectorAll("[data-syn-tab]").forEach((b) => b.classList.toggle("active", b === btn));
+        renderSynergyPanel(computeEnrichedPlayers(), computeSynergyAndRivals());
+      });
+    }
+
+    // Balanced 5v5 Team Balancer modal events
+    const balancerModal = document.getElementById("balancerModal");
+    const btnOpenBal = document.getElementById("btnOpenBalancer");
+    if (btnOpenBal) btnOpenBal.addEventListener("click", openBalancerModal);
+    const btnCloseBal = document.getElementById("closeBalancerModal");
+    if (btnCloseBal) btnCloseBal.addEventListener("click", () => balancerModal.classList.remove("open"));
+    if (balancerModal) {
+      balancerModal.addEventListener("click", (e) => {
+        if (e.target === balancerModal) balancerModal.classList.remove("open");
+        const pickBtn = e.target.closest("[data-bal-pid]");
+        if (pickBtn) {
+          const pid = Number(pickBtn.dataset.balPid);
+          if (state.balancerSelectedIds.has(pid)) state.balancerSelectedIds.delete(pid);
+          else if (state.balancerSelectedIds.size < 10) state.balancerSelectedIds.add(pid);
+          const pl = computeEnrichedPlayers();
+          renderBalancerPicker(pl);
+          if (state.balancerSelectedIds.size === 10) solveAndRenderBalancer(pl);
+        }
+        const copyBtn = e.target.closest("[data-copy-bal]");
+        if (copyBtn && navigator.clipboard) {
+          navigator.clipboard.writeText(copyBtn.dataset.copyBal).then(() => {
+            const old = copyBtn.textContent;
+            copyBtn.textContent = "已复制 ✓";
+            setTimeout(() => { copyBtn.textContent = old; }, 1600);
+          });
+        }
+      });
+    }
+
+    const btnBalLast = document.getElementById("btnBalLastMatch");
+    if (btnBalLast) {
+      btnBalLast.addEventListener("click", () => {
+        const pl = computeEnrichedPlayers();
+        selectLastMatch10(pl);
+        renderBalancerPicker(pl);
+        solveAndRenderBalancer(pl);
+      });
+    }
+    const btnBalTop = document.getElementById("btnBalTop10");
+    if (btnBalTop) {
+      btnBalTop.addEventListener("click", () => {
+        const pl = computeEnrichedPlayers();
+        state.balancerSelectedIds = new Set(pl.slice(0, 10).map((x) => x.id));
+        renderBalancerPicker(pl);
+        solveAndRenderBalancer(pl);
+      });
+    }
+    const btnBalRand = document.getElementById("btnBalRandom");
+    if (btnBalRand) {
+      btnBalRand.addEventListener("click", () => {
+        const pl = computeEnrichedPlayers();
+        const shuffled = pl.slice().sort(() => Math.random() - 0.5).slice(0, 10);
+        state.balancerSelectedIds = new Set(shuffled.map((x) => x.id));
+        renderBalancerPicker(pl);
+        solveAndRenderBalancer(pl);
+      });
+    }
+    const btnBalClear = document.getElementById("btnBalClear");
+    if (btnBalClear) {
+      btnBalClear.addEventListener("click", () => {
+        state.balancerSelectedIds.clear();
+        renderBalancerPicker(computeEnrichedPlayers());
+        document.getElementById("balancerResults").innerHTML = "";
+      });
+    }
+    const btnBalSolve = document.getElementById("btnBalSolve");
+    if (btnBalSolve) {
+      btnBalSolve.addEventListener("click", () => solveAndRenderBalancer(computeEnrichedPlayers()));
+    }
+
+    // Poster modal & triggers
+    const posterModal = document.getElementById("posterModal");
+    const btnTopPoster = document.getElementById("btnOpenDayPoster");
+    if (btnTopPoster) btnTopPoster.addEventListener("click", () => generateDayPoster());
+    const btnDayPoster = document.getElementById("btnDayPoster");
+    if (btnDayPoster) btnDayPoster.addEventListener("click", () => generateDayPoster(state.selectedMatchDayIdx));
+    const closePosterFn = () => posterModal && posterModal.classList.remove("open");
+    const btnClosePoster = document.getElementById("closePosterModal");
+    if (btnClosePoster) btnClosePoster.addEventListener("click", closePosterFn);
+    const btnClosePoster2 = document.getElementById("btnPosterClose2");
+    if (btnClosePoster2) btnClosePoster2.addEventListener("click", closePosterFn);
+    if (posterModal) {
+      posterModal.addEventListener("click", (e) => { if (e.target === posterModal) closePosterFn(); });
+    }
+    const btnDlPoster = document.getElementById("btnDownloadPoster");
+    if (btnDlPoster) {
+      btnDlPoster.addEventListener("click", () => {
+        if (!state.lastPosterDataUrl) return;
+        const a = document.createElement("a");
+        a.href = state.lastPosterDataUrl;
+        a.download = state.lastPosterFilename || "xiaotiancup_poster.png";
+        a.click();
+      });
+    }
+
     // Modals close
     const playerModal = document.getElementById("playerModal");
     const syncModal = document.getElementById("syncModal");
@@ -2434,6 +3666,8 @@
       if (e.key === "Escape") {
         playerModal.classList.remove("open");
         syncModal.classList.remove("open");
+        if (balancerModal) balancerModal.classList.remove("open");
+        if (posterModal) posterModal.classList.remove("open");
       }
     });
 

@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parent.parent
 MAP_FILE = ROOT_DIR / "player_id_map.json"
 ENV_LOCAL = ROOT_DIR / ".env.local"
-HERO_CACHE_FILE = ROOT_DIR / ".hero_zh_cache.json"
+LEAGUE_DETAILS_FILE = ROOT_DIR / "league_details.json"
 
 DEFAULT_LEAGUE_ID = 20770
 STEAM_ID64_BASE = 76561197960265728
@@ -101,6 +101,25 @@ def load_hero_map(api_key: str) -> dict:
         except Exception:
             pass
     return hero_map
+
+
+def load_item_map(api_key: str) -> dict:
+    """获取 Dota 2 物品 ID -> {slug, name} 映射（用于网页渲染六神出装图标）"""
+    item_map = {}
+    if not api_key:
+        return item_map
+    try:
+        url = f"https://api.steampowered.com/IEconDOTA2_570/GetGameItems/v1/?language=zh_cn&key={urllib.parse.quote(api_key)}"
+        data = http_get_json(url, timeout=12)
+        for it in data.get("result", {}).get("items", []):
+            iid = int(it["id"])
+            raw_name = str(it.get("name") or "")
+            slug = raw_name[5:] if raw_name.startswith("item_") else raw_name
+            lname = str(it.get("localized_name") or slug).strip()
+            item_map[iid] = {"id": iid, "slug": slug, "name": lname}
+    except Exception:
+        pass
+    return item_map
 
 
 def fetch_league_match_ids(league_id: int, api_key: str) -> list:
@@ -257,8 +276,9 @@ def main():
         print("      当前暂无已结束的联赛对局。请在建房时选中联赛「我爱小田杯 (20770)」后再试。")
         return
 
-    print("[2/4] 正在拉取每场详细战绩与英雄映射...")
+    print("[2/4] 正在拉取每场详细战绩、出装与英雄映射...")
     hero_map = load_hero_map(api_key)
+    item_map = load_item_map(api_key)
     id_map = load_id_map()
 
     raw_details = []
@@ -316,6 +336,13 @@ def main():
             rampage = od_extra["rampageBySlot"].get(slot, 0)
             chat_double = slot in od_extra["doubleMentionSlots"]
 
+            items_list = []
+            for idx in range(6):
+                iid = int(pl.get(f"item_{idx}") or 0)
+                if iid > 0:
+                    it_info = item_map.get(iid) or {"id": iid, "slug": "", "name": f"#{iid}"}
+                    items_list.append(it_info)
+
             entry = {
                 "shortName": short_name or f"待认领:{persona or aid}",
                 "accountId": aid,
@@ -332,12 +359,29 @@ def main():
                 "xpm": int(pl.get("xp_per_min") or 0),
                 "heroDamage": int(pl.get("hero_damage") or 0),
                 "towerDamage": int(pl.get("tower_damage") or 0),
+                "heroHealing": int(pl.get("hero_healing") or 0),
+                "lastHits": int(pl.get("last_hits") or 0),
+                "denies": int(pl.get("denies") or 0),
                 "netWorth": int(pl.get("net_worth") or 0),
+                "items": items_list,
             }
             if is_radiant:
                 team_a_players.append(entry)
             else:
                 team_b_players.append(entry)
+
+        picks_bans = []
+        for pb in detail.get("picks_bans") or []:
+            pb_hid = int(pb.get("hero_id") or 0)
+            picks_bans.append(
+                {
+                    "isPick": bool(pb.get("is_pick")),
+                    "heroId": pb_hid,
+                    "hero": hero_map.get(pb_hid, f"未知英雄#{pb_hid}"),
+                    "team": "radiant" if int(pb.get("team") or 0) == 0 else "dire",
+                    "order": int(pb.get("order") or 0),
+                }
+            )
 
         day_list = grouped_days.setdefault(date_label, [])
         day_list.append(
@@ -349,6 +393,7 @@ def main():
                 "openDotaParsed": od_extra["parsed"],
                 "radiantScore": int(detail.get("radiant_score") or 0),
                 "direScore": int(detail.get("dire_score") or 0),
+                "picksBans": picks_bans,
                 "teamA": {
                     "name": "天辉",
                     "result": "胜" if radiant_win else "负",
@@ -361,6 +406,41 @@ def main():
                 },
             }
         )
+
+    # 同步写入持久化联赛扩展数据文件 league_details.json（供网页渲染出装/伤害/GPM/BP）
+    existing_details = {"leagueId": args.league_id, "matchesByKey": {}}
+    if LEAGUE_DETAILS_FILE.exists():
+        try:
+            existing_details = json.loads(LEAGUE_DETAILS_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    by_key = existing_details.setdefault("matchesByKey", {})
+    for dlabel, mlist in grouped_days.items():
+        for m in mlist:
+            key = f"{dlabel}#{m['matchNo']}"
+            p_by_name = {}
+            for p in m["teamA"]["players"] + m["teamB"]["players"]:
+                p_by_name[p["shortName"]] = {
+                    "hero": p["hero"],
+                    "gpm": p["gpm"],
+                    "xpm": p["xpm"],
+                    "heroDamage": p["heroDamage"],
+                    "towerDamage": p["towerDamage"],
+                    "heroHealing": p["heroHealing"],
+                    "netWorth": p["netWorth"],
+                    "lastHits": p["lastHits"],
+                    "denies": p["denies"],
+                    "items": p["items"],
+                }
+            by_key[key] = {
+                "matchId": m["matchId"],
+                "startTime": m["startTime"],
+                "duration": m["duration"],
+                "picksBans": m["picksBans"],
+                "players": p_by_name,
+            }
+    existing_details["updatedAt"] = dt.datetime.now(TZ_CN).strftime("%Y-%m-%d %H:%M:%S")
+    LEAGUE_DETAILS_FILE.write_text(json.dumps(existing_details, ensure_ascii=False, indent=2), encoding="utf-8")
 
     out_payload = {
         "leagueId": args.league_id,

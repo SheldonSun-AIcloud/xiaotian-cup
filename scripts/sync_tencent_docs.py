@@ -558,6 +558,41 @@ def main():
     for p in players:
         p["activeDays"] = len(active_days_by_name.get(p["shortName"], set()))
 
+    # 合并官方联赛深度扩展数据（league_details.json：出装/伤害/GPM/XPM/时长/BP）
+    league_details_path = ROOT_DIR / "league_details.json"
+    league_matches_count = 0
+    if league_details_path.exists():
+        try:
+            ld_data = json.loads(league_details_path.read_text(encoding="utf-8"))
+            by_key = ld_data.get("matchesByKey") or {}
+            for d in match_days:
+                for m in d.get("matches", []):
+                    key = f"{d['dateLabel']}#{m['matchNo']}"
+                    extra = by_key.get(key)
+                    if not extra:
+                        continue
+                    league_matches_count += 1
+                    m["matchId"] = extra.get("matchId")
+                    m["duration"] = extra.get("duration", "")
+                    m["startTime"] = extra.get("startTime", "")
+                    m["picksBans"] = extra.get("picksBans") or []
+                    p_extras = extra.get("players") or {}
+                    for side in ("teamA", "teamB"):
+                        for mp in m[side].get("players", []):
+                            pe = p_extras.get(mp["name"])
+                            if not pe:
+                                # 按英雄兜底匹配
+                                for cand in p_extras.values():
+                                    if cand.get("hero") and cand.get("hero") == mp.get("hero"):
+                                        pe = cand
+                                        break
+                            if pe:
+                                for fld in ("gpm", "xpm", "heroDamage", "towerDamage", "heroHealing", "netWorth", "lastHits", "denies", "items"):
+                                    if fld in pe:
+                                        mp[fld] = pe[fld]
+        except Exception as e:
+            print(f"  warn: merge league_details.json failed: {e}", file=sys.stderr)
+
     print("[6/6] Syncing missing avatars ...")
     dl_ok = 0
     for pid, url in avatar_urls.items():
