@@ -1,6 +1,6 @@
 // 《我爱小田杯2.0》全站数据（自动从腾讯文档同步生成）
 // 来源：https://docs.qq.com/sheet/DRVV1d3FuakpSTFBr
-// 同步时间：2026-12-30 00:23:19
+// 同步时间：2026-12-31 11:47:18
 
 window.TOURNAMENT_DATA = {
   "meta": {
@@ -11,7 +11,7 @@ window.TOURNAMENT_DATA = {
     "sourceUrl": "https://docs.qq.com/sheet/DRVV1d3FuakpSTFBr",
     "sheetName": "积分总看板",
     "latestDate": "2026-12-29",
-    "syncedAt": "2026-12-30 00:23:19",
+    "syncedAt": "2026-12-31 11:47:18",
     "prizePool": 1355.0,
     "totalSponsor": 1355.0,
     "totalPrize": 1355.0,
@@ -1148,6 +1148,12 @@ window.TOURNAMENT_DATA = {
       "quantity": "",
       "method": "",
       "sponsor": "lvlv"
+    },
+    {
+      "name": "100元",
+      "quantity": "",
+      "method": "按照积分权重分配",
+      "sponsor": "阿太"
     }
   ],
   "matchDays": [

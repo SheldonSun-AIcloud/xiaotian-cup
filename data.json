@@ -7,7 +7,7 @@
     "sourceUrl": "https://docs.qq.com/sheet/DRVV1d3FuakpSTFBr",
     "sheetName": "积分总看板",
     "latestDate": "2026-12-29",
-    "syncedAt": "2026-12-30 00:23:19",
+    "syncedAt": "2026-12-31 11:47:18",
     "prizePool": 1355.0,
     "totalSponsor": 1355.0,
     "totalPrize": 1355.0,
@@ -1144,6 +1144,12 @@
       "quantity": "",
       "method": "",
       "sponsor": "lvlv"
+    },
+    {
+      "name": "100元",
+      "quantity": "",
+      "method": "按照积分权重分配",
+      "sponsor": "阿太"
     }
   ],
   "matchDays": [
